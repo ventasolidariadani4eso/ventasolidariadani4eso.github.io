@@ -48,7 +48,7 @@
       "marca": "Hugo Boss",
       "cat": "masc",
       "orden": 2,
-      "stock": 0,
+      "stock": 2,
       "muestra": false
     },
     {
@@ -57,7 +57,7 @@
       "marca": "Paco Rabanne",
       "cat": "masc",
       "orden": 3,
-      "stock": 0,
+      "stock": 1,
       "muestra": false
     },
     {
@@ -93,7 +93,7 @@
       "marca": "Armani",
       "cat": "masc",
       "orden": 7,
-      "stock": 0,
+      "stock": 1,
       "muestra": true
     },
     {
@@ -102,7 +102,7 @@
       "marca": "Dior",
       "cat": "masc",
       "orden": 8,
-      "stock": 0,
+      "stock": 1,
       "muestra": true
     },
     {
@@ -165,7 +165,7 @@
       "marca": "Carolina Herrera",
       "cat": "fem",
       "orden": 7,
-      "stock": 0,
+      "stock": 2,
       "muestra": false
     },
     {
@@ -183,7 +183,7 @@
       "marca": "YSL",
       "cat": "fem",
       "orden": 9,
-      "stock": 0,
+      "stock": 1,
       "muestra": true
     },
     {
@@ -192,7 +192,7 @@
       "marca": "YSL",
       "cat": "fem",
       "orden": 10,
-      "stock": 0,
+      "stock": 3,
       "muestra": false
     },
     {
@@ -219,7 +219,7 @@
       "marca": "Armani",
       "cat": "fem",
       "orden": 13,
-      "stock": 0,
+      "stock": 1,
       "muestra": true
     },
     {
@@ -237,7 +237,7 @@
       "marca": "MFK",
       "cat": "nicho",
       "orden": 1,
-      "stock": 0,
+      "stock": 1,
       "muestra": true
     },
     {
@@ -255,7 +255,7 @@
       "marca": "",
       "cat": "micado",
       "orden": 1,
-      "stock": 2,
+      "stock": 5,
       "muestra": false
     },
     {
@@ -264,7 +264,7 @@
       "marca": "",
       "cat": "micado",
       "orden": 2,
-      "stock": 0,
+      "stock": 4,
       "muestra": false
     },
     {
@@ -273,7 +273,7 @@
       "marca": "",
       "cat": "micado",
       "orden": 3,
-      "stock": 1,
+      "stock": 2,
       "muestra": false
     },
     {
@@ -282,7 +282,7 @@
       "marca": "",
       "cat": "micado",
       "orden": 4,
-      "stock": 0,
+      "stock": 3,
       "muestra": false
     },
     {
@@ -291,7 +291,7 @@
       "marca": "",
       "cat": "micado",
       "orden": 5,
-      "stock": 1,
+      "stock": 2,
       "muestra": false
     }
   ]
