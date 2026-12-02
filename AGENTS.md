@@ -93,9 +93,10 @@ Precio y coste se guardan en cada venta.
   `#seguimientoCancelados`; se pueden reactivar desde allí. El estado de entrega al cliente no se confunde con la
   recepción del proveedor. Las fechas de pedido y entrega/recepción muestran también el día de la semana. La
   búsqueda `#encQ` filtra ambos tipos de fila.
-  El resumen `#resumenProductos` agrupa por referencia ventas, encargos pendientes/entregados, pedidos al proveedor
-  pendientes/recibidos, stock actual y unidades aún por pedir. El ranking se alterna entre más vendidas (ventas
-  acumuladas) y más encargadas (pendientes + entregadas); un encargo entregado también figura como venta.
+  El resumen `#resumenProductos` agrupa por referencia en bloques de Colonias y Micados ventas, encargos
+  pendientes/entregados, pedidos al proveedor pendientes/recibidos, stock actual y unidades aún por pedir. El
+  ranking se alterna entre más vendidas (ventas acumuladas) y más encargadas (pendientes + entregadas); un encargo
+  entregado también figura como venta.
   `cobertura()` reparte por producto las unidades entre encargos pendientes, por antigüedad: primero stock y luego
   cada pedido aún no recibido, del más antiguo al más nuevo. En las filas de encargos muestra si la cobertura viene
   de stock, de un pedido proveedor o si faltan unidades; en las líneas de proveedor indica los encargos que cubre.

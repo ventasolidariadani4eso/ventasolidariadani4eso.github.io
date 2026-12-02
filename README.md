@@ -62,9 +62,9 @@ Es HTML estático, sin servidor ni IA: funciona en GitHub Pages y se mantiene so
   se pueden reactivar. La tabla muestra el día de la semana junto a las fechas de pedido y entrega/recepción. El
   buscador filtra por cliente, producto, nota o pedido. Los formularios *Nuevo encargo* y
   *Nuevo pedido al proveedor* se despliegan desde la misma vista. *Pedir lo que falta* prepara un pedido con las
-  unidades que aún no cubren ni el stock ni pedidos por recibir. El resumen por producto agrupa ventas, encargos
-  pendientes/entregados, pedidos al proveedor pendientes/recibidos, stock y unidades por pedir; permite ordenar por
-  ventas o encargos.
+  unidades que aún no cubren ni el stock ni pedidos por recibir. El resumen por producto se separa en bloques de
+  *Colonias* y *Micados*; agrupa ventas, encargos pendientes/entregados, pedidos al proveedor pendientes/recibidos,
+  stock y unidades por pedir, y permite ordenar por ventas o encargos.
 - **Ventas**: lista con importe y beneficio; *Anular* devuelve las unidades al stock.
 - **Ajustes**: conexión, costes por unidad, exportar / importar copia y actividad reciente.
 

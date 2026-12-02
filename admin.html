@@ -34,6 +34,8 @@
 .resumen-productos-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .resumen-productos-head h3{font-family:var(--display);font-size:20px;margin:0}
 .resumen-productos-nota{margin:0}
+.resumen-grupo+.resumen-grupo{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.resumen-grupo h4{font-size:16px;margin:0;padding:4px 10px}
 .resumen-productos{min-width:820px}
 .resumen-productos th:first-child,.resumen-productos td:first-child{text-align:left;white-space:normal}
 .resumen-productos .falta{color:var(--warn);font-weight:600}
@@ -776,12 +778,16 @@ function pintarResumenProductos(R){
     ||collator.compare(a.producto?.nombre||a.ref,b.producto?.nombre||b.ref)||a.ref.localeCompare(b.ref));
   if(!filas.length){ tabla.innerHTML='<p class="small" style="padding:10px">Todavía no hay productos con ventas, encargos, pedidos o stock.</p>'; return; }
   const celda=(valor,label,clase='')=>'<td class="num'+(clase?' '+clase:'')+'" data-label="'+label+'">'+n(valor)+'</td>';
-  tabla.innerHTML='<table class="resumen-productos"><thead><tr><th>Producto</th><th>Vendidas</th><th>Por entregar</th><th>Entregadas</th><th>Por recibir</th><th>Recibidas</th><th>Stock</th><th>Falta pedir</th></tr></thead><tbody>'
-    +filas.map(x=>'<tr><td class="l" data-label="Producto"><strong>'+esc(nom(x.ref))+'</strong></td>'
-      +celda(x.vendidas,'Vendidas')+celda(x.encargosPendientes,'Por entregar')+celda(x.encargosEntregados,'Entregadas')
-      +celda(x.pedidosPendientes,'Por recibir')+celda(x.pedidosRecibidos,'Recibidas')+celda(x.stock,'Stock')
-      +celda(x.falta,'Falta pedir',x.falta?'falta':'')+'</tr>').join('')
-    +'</tbody></table>';
+  const tablaGrupo=(titulo,productos)=>'<section class="resumen-grupo"><h4>'+titulo+'</h4>'
+    +(productos.length?'<table class="resumen-productos"><thead><tr><th>Producto</th><th>Vendidas</th><th>Por entregar</th><th>Entregadas</th><th>Por recibir</th><th>Recibidas</th><th>Stock</th><th>Falta pedir</th></tr></thead><tbody>'
+      +productos.map(x=>'<tr><td class="l" data-label="Producto"><strong>'+esc(nom(x.ref))+'</strong></td>'
+        +celda(x.vendidas,'Vendidas')+celda(x.encargosPendientes,'Por entregar')+celda(x.encargosEntregados,'Entregadas')
+        +celda(x.pedidosPendientes,'Por recibir')+celda(x.pedidosRecibidos,'Recibidas')+celda(x.stock,'Stock')
+        +celda(x.falta,'Falta pedir',x.falta?'falta':'')+'</tr>').join('')
+      +'</tbody></table>':'<p class="small" style="padding:6px 10px;margin:0">Sin productos con actividad.</p>')
+    +'</section>';
+  tabla.innerHTML=tablaGrupo('Colonias',filas.filter(x=>x.producto?.cat!=='micado'))
+    +tablaGrupo('Micados',filas.filter(x=>x.producto?.cat==='micado'));
 }
 function pintarSeguimiento(){
   const tabla=$('seguimiento');
