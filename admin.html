@@ -36,6 +36,8 @@
 .resumen-productos-nota{margin:0}
 .resumen-grupo+.resumen-grupo{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
 .resumen-grupo h4{font-size:16px;margin:0;padding:4px 10px}
+.resumen-subgrupo+.resumen-subgrupo{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+.resumen-subgrupo h5{font-size:14px;margin:0;padding:4px 10px;color:var(--muted)}
 .resumen-productos{min-width:980px}
 .resumen-productos th:first-child,.resumen-productos td:first-child{text-align:left;white-space:normal}
 .resumen-productos .falta{color:var(--warn);font-weight:600}
@@ -301,12 +303,8 @@ body.ancho .wrap{max-width:1360px}
       <div class="box resumen-box">
         <div class="resumen-productos-head">
           <h3>Seguimiento por producto</h3>
-          <div class="seg" id="resumenOrden" role="group" aria-label="Ordenar productos">
-            <button type="button" data-orden="vendidas" aria-pressed="true">Más vendidas</button>
-            <button type="button" data-orden="encargos" aria-pressed="false">Más encargadas</button>
-          </div>
         </div>
-        <p class="small resumen-productos-nota">Ordena por ventas o por encargos (pendientes + entregados). Abre el detalle de cada producto para gestionar sus encargos y pedidos. Los encargos entregados también cuentan como vendidas; las recibidas del proveedor son acumuladas.</p>
+        <p class="small resumen-productos-nota">Ordenado por número de referencia, de menor a mayor. Abre el detalle de cada producto para gestionar sus encargos y pedidos.</p>
         <div class="tbl" id="resumenProductos"></div>
       </div>
       <div id="seguimientoCancelados"></div>
@@ -427,7 +425,7 @@ const $=id=>document.getElementById(id), esc=VS.esc, n=VS.n;
 const CFG_KEY='vs4eso.cfg', STOCK='data/stock.json', GEST='data/ventas.enc.json';
 const COSTES_DEF={masc:8,fem:8,nicho:8,micado:6.5};
 let cfg={}, stock=null, stockSha=null, G=null, gSha=null, gSalt=null;
-let conectado=false, ocupado=false, filtro='todos', tab='panel', importado=null, resumenOrden='vendidas';
+let conectado=false, ocupado=false, filtro='todos', tab='panel', importado=null;
 
 /* ========== utilidades ========== */
 const clon=o=>JSON.parse(JSON.stringify(o));
@@ -717,10 +715,6 @@ function pintarEnc(){
     : '<span class="small">No hay encargos pendientes. Para pedir stock suelto usa «＋ Nuevo pedido».</span>';
 }
 $('encQ').addEventListener('input',ev=>{ encQ=claveCli(ev.target.value); pintarSeguimiento(); });
-$('resumenOrden').addEventListener('click',ev=>{
-  const b=ev.target.closest('[data-orden]'); if(!b) return;
-  resumenOrden=b.dataset.orden==='encargos'?'encargos':'vendidas'; pintarSeguimiento();
-});
 function cardPed(pd){
   const off=ocupado; let u=0,c=0,v=0; for(const l of pd.lineas){ u+=n(l.cant); c+=n(l.cant)*Number(l.coste||0); v+=n(l.cant)*precio(l.ref); }
   const rec=pd.estado==='recibido', cb=!rec&&COB&&COB.porPed[pd.id];
@@ -751,7 +745,6 @@ function tablaSeguimiento(filas){
 function pintarResumenProductos(R,detallesPorRef){
   const tabla=$('resumenProductos');
   detallesPorRef=detallesPorRef||new Map();
-  document.querySelectorAll('#resumenOrden [data-orden]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.orden===resumenOrden)));
   if(!(conectado&&G&&stock)){ tabla.innerHTML='<p class="note" style="padding:10px">Conecta en Ajustes para ver el resumen por producto.</p>'; return; }
   const porRef=new Map();
   const fila=ref=>{
@@ -779,28 +772,34 @@ function pintarResumenProductos(R,detallesPorRef){
     x.totalEncargos=x.encargosPendientes+x.encargosEntregados;
     return x;
   }).filter(x=>x.vendidas||x.encargosPendientes||x.encargosEntregados||x.pedidosPendientes||x.pedidosRecibidos||x.stock||x.falta);
-  const collator=new Intl.Collator('es',{sensitivity:'base'});
-  filas.sort((a,b)=>(resumenOrden==='encargos'
-    ?b.totalEncargos-a.totalEncargos||b.vendidas-a.vendidas
-    :b.vendidas-a.vendidas||b.totalEncargos-a.totalEncargos)
-    ||collator.compare(a.producto?.nombre||a.ref,b.producto?.nombre||b.ref)||a.ref.localeCompare(b.ref));
+  filas.sort((a,b)=>{
+    const diferencia=Number(a.ref)-Number(b.ref);
+    return Number.isFinite(diferencia)&&diferencia!==0?diferencia:a.ref.localeCompare(b.ref,undefined,{numeric:true});
+  });
   const visibles=encQ?filas.filter(x=>claveCli([x.ref,x.producto?.nombre,x.producto?.marca].join(' ')).includes(encQ)||detallesPorRef.has(x.ref)):filas;
   if(!visibles.length){ tabla.innerHTML='<p class="small" style="padding:10px">'+(encQ?'No hay productos o registros que coincidan con la búsqueda.':'Todavía no hay productos con ventas, encargos, pedidos o stock.')+'</p>'; return; }
   const celda=(valor,label,clase='')=>'<td class="num'+(clase?' '+clase:'')+'" data-label="'+label+'">'+n(valor)+'</td>';
-  const tablaGrupo=(titulo,productos)=>'<section class="resumen-grupo"><h4>'+titulo+'</h4>'
-    +(productos.length?'<table class="resumen-productos"><thead><tr><th>Producto</th><th>Vendidas</th><th>Por entregar</th><th>Entregadas</th><th>Por recibir</th><th>Recibidas</th><th>Stock</th><th>Falta pedir</th><th>Detalle</th></tr></thead><tbody>'
-        +productos.map(x=>{
-          const detalles=detallesPorRef.get(x.ref)||[];
-          const detalle=detalles.length?'<details class="resumen-detalle"><summary>Ver seguimiento ('+detalles.length+')</summary><div class="tbl">'+tablaSeguimiento(detalles.map(d=>d.html).join(''))+'</div></details>':'<span class="small">Sin encargos ni pedidos</span>';
-          return '<tr><td class="l" data-label="Producto"><strong>'+esc(nom(x.ref))+'</strong></td>'
+  const tablaProductos=productos=>'<table class="resumen-productos"><thead><tr><th>Producto</th><th>Vendidas</th><th>Por entregar</th><th>Entregadas</th><th>Por recibir</th><th>Recibidas</th><th>Stock</th><th>Falta pedir</th><th>Detalle</th></tr></thead><tbody>'
+    +productos.map(x=>{
+      const detalles=detallesPorRef.get(x.ref)||[];
+      const detalle=detalles.length?'<details class="resumen-detalle"><summary>Ver seguimiento ('+detalles.length+')</summary><div class="tbl">'+tablaSeguimiento(detalles.map(d=>d.html).join(''))+'</div></details>':'<span class="small">Sin encargos ni pedidos</span>';
+      return '<tr><td class="l" data-label="Producto"><strong>'+esc(nom(x.ref))+'</strong></td>'
         +celda(x.vendidas,'Vendidas')+celda(x.encargosPendientes,'Por entregar')+celda(x.encargosEntregados,'Entregadas')
         +celda(x.pedidosPendientes,'Por recibir')+celda(x.pedidosRecibidos,'Recibidas')+celda(x.stock,'Stock')
         +celda(x.falta,'Falta pedir',x.falta?'falta':'')+'<td class="l detalle" data-label="Detalle">'+detalle+'</td></tr>';
-        }).join('')
-      +'</tbody></table>':'<p class="small" style="padding:6px 10px;margin:0">Sin productos con actividad.</p>')
-    +'</section>';
-  tabla.innerHTML=tablaGrupo('Colonias',visibles.filter(x=>x.producto?.cat!=='micado'))
-    +tablaGrupo('Micados',visibles.filter(x=>x.producto?.cat==='micado'));
+    }).join('')
+    +'</tbody></table>';
+  const sinProductos='<p class="small" style="padding:6px 10px;margin:0">Sin productos con actividad.</p>';
+  const tablaGrupo=(titulo,productos)=>'<section class="resumen-grupo"><h4>'+titulo+'</h4>'
+    +(productos.length?tablaProductos(productos):sinProductos)+'</section>';
+  const colonias=visibles.filter(x=>x.producto?.cat!=='micado');
+  const categoriasColonias=stock.categorias.filter(c=>c.id!=='micado');
+  const gruposColonias=categoriasColonias.map(c=>{
+    const productos=colonias.filter(x=>x.producto?.cat===c.id);
+    return productos.length?'<section class="resumen-subgrupo"><h5>'+esc(c.nombre)+'</h5>'+tablaProductos(productos)+'</section>':'';
+  }).join('');
+  const grupoColonias='<section class="resumen-grupo"><h4>Colonias</h4>'+(colonias.length?gruposColonias:sinProductos)+'</section>';
+  tabla.innerHTML=grupoColonias+tablaGrupo('Micados',visibles.filter(x=>x.producto?.cat==='micado'));
 }
 function pintarSeguimiento(){
   const tablaCancelados=$('seguimientoCancelados');

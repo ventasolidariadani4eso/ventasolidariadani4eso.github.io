@@ -54,8 +54,10 @@ Es HTML estático, sin servidor ni IA: funciona en GitHub Pages y se mantiene so
 - **Stock**: *Vender 1* (descuenta y apunta la venta), *Encargo* (abre el formulario de encargo con el producto),
   *Stock − / +* solo para corregir recuentos, *Muestra*.
 - **Encargos y pedidos**: una tabla de seguimiento agrupada por producto, en bloques de *Colonias* y *Micados*.
-  Cada fila resume ventas, encargos por entregar/entregados, pedidos al proveedor por recibir/recibidos, stock y
-  unidades por pedir. *Ver seguimiento* despliega los encargos de clientes y líneas de pedidos de ese producto,
+  Dentro de *Colonias*, los productos se separan en *Masculinas*, *Femeninas* y *Nicho*. Cada fila resume ventas,
+  encargos por entregar/entregados, pedidos al proveedor por recibir/recibidos, stock y
+  unidades por pedir; el orden es numérico ascendente por referencia. *Ver seguimiento* despliega los encargos de
+  clientes y líneas de pedidos de ese producto,
   con fechas, cobertura, estado y acciones (entregar, cambiar el pago, cancelar, reabrir, recibir o deshacer recepción).
   Los pedidos anulados permanecen en una sección plegable inferior y se pueden reactivar. Las fechas incluyen el día
   de la semana; el buscador filtra productos y registros. Los formularios *Nuevo encargo* y *Nuevo pedido al proveedor*

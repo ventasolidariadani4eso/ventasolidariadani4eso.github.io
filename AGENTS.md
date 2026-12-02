@@ -1,153 +1,54 @@
-# Contexto para asistentes de IA (y personas) que continúen este proyecto
+# Guía breve de continuidad
 
-Léelo entero antes de tocar nada. El proyecto debe seguir siendo **independiente de cualquier IA**:
-HTML/CSS/JS estático en GitHub Pages, sin servidor, sin build y sin dependencias externas en tiempo de ejecución
-(salvo Google Fonts, opcional, y el servicio de avisos ntfy.sh, opcional).
+Lee **Reglas** en cada tarea y consulta solo las secciones pertinentes. `README.md` describe la operación; el código y
+los datos actuales son la fuente de verdad. No dupliques aquí esquemas completos ni el estado de ventas, que cambia.
 
-## Qué es
+## Proyecto
 
-Venta solidaria de colonias de equivalencia y ambientadores micado (proveedor **Les Vents de Grasse**) que una familia
-gestiona para pagar la excursión de **4.º ESO del IES Ribeira do Louro**. Vende puerta a puerta el alumno (Dani).
-Precios de venta: perfumes 15 €, micados 12 €. Costes: perfume 8 €, micado 6,50 €.
+Web estática HTML/CSS/JS en GitHub Pages, sin servidor, build, framework ni dependencias runtime (Google Fonts y ntfy
+son opcionales). Repo: `ventasolidariadani4eso/ventasolidariadani4eso.github.io`, rama `main`, Pages desde la raíz.
+Web pública: <https://ventasolidariadani4eso.github.io/>; gestión: `admin.html`.
+Venta solidaria de colonias (15 €; coste 8 €) y micados (12 €; coste 6,50 €).
 
-- Web pública: **https://ventasolidariadani4eso.github.io/** (sin datos personales en la URL a propósito)
-- Gestión: `https://ventasolidariadani4eso.github.io/admin.html` (enlace discreto «Acceso administradores» en la pública)
-- Repo: `ventasolidariadani4eso/ventasolidariadani4eso.github.io` (organización de GitHub creada para anonimizar;
-  público). Rama `main`, Pages desde la raíz. Antes estuvo en `guillermolareo-art/venta-solidaria-4eso` (ya no existe
-  esa URL; los enlaces cortos de is.gd que apuntaban allí han dejado de funcionar).
-- Copia local de trabajo del propietario: `C:\Users\guill\Documents\venta-solidaria-4eso` (Windows, PowerShell, `gh` con sesión).
-
-## Archivos
-
-| Ruta | Función |
+| Archivo | Función |
 |---|---|
-| `index.html` | Catálogo público. Lee `data/stock.json`. Lista completa sin filtros ni etiquetas de disponibilidad (no muestra «última unidad» ni «por encargo»). Perfumes como «Inspirado en *nombre*» + marca en gris; micados sin «Inspirado en». Botón *Pedir* → WhatsApp con texto prellenado. Foto lateral fija en escritorio, banda superior en móvil. Enlace «Acceso administradores» → `admin.html?admin`. No enlaza a `catalogo.html`. |
-| `catalogo.html` | Hoja A4 imprimible, solo enlazada desde la gestión (`noindex`). Modos `?modo=bn|color|existencias|stock`. Pie con teléfono, web y QR grande (sin fondo, solo marco, para ahorrar tinta). `window.print()`. |
-| `admin.html` | Gestión completa, modo vendedor, acceso con contraseña y avisos push. Lee y escribe el repo vía API de GitHub (Contents API) desde el navegador. |
-| `assets/comun.js` | `window.VS`: utilidades, carga de `stock.json`, generador de la hoja A4 (`CAT_CSS`, `catalogoA4`, `qrSVG`). |
-| `assets/estilo.css` | Tokens y estilos de pantalla (claro/oscuro). |
-| `assets/qrcode.js` | qrcode-generator 1.4.4 (MIT, Kazuhiko Arase), vendorizado. Lo usan `admin.html` (QR de alta de móviles) y `catalogo.html` (QR del pie). |
-| `data/stock.json` | **Público.** Productos, categorías, precios, stock y muestras. |
-| `data/ventas.enc.json` | **Cifrado.** Toda la gestión (ventas, encargos con clientes, pedidos, costes, avisos, historial). |
-| `data/acceso.enc.json` | **Cifrado.** `{t: token, o: owner, r: repo}` cifrado con la clave de gestión, para entrar solo con contraseña. |
-| `img/` | Recortes de producto (`w_*` gris claro, `g_*` gris, `c_*` color), fotos `foto_horizontal/vertical.webp`, iconos `icono.svg`, `icono-32/180/512.png`. |
-| `privado/` | En `.gitignore`. Copias de seguridad descifradas, semilla inicial, imágenes para WhatsApp, tokens en txt. **Nunca subir.** |
-| `.nojekyll` | Pages sirve los archivos tal cual. |
+| `index.html` | Catálogo público; lee `data/stock.json`; pedidos por WhatsApp. |
+| `admin.html` | Gestión en navegador; modos completo/vendedor; lee y escribe con GitHub Contents API. |
+| `catalogo.html` | Hoja A4 imprimible; herramientas compartidas en `assets/comun.js`. |
+| `assets/estilo.css`, `assets/qrcode.js`, `img/` | Estilos, QR vendorizado e imágenes. |
+| `data/stock.json` | Catálogo, precios, stock y muestras; público. |
+| `data/ventas.enc.json`, `data/acceso.enc.json` | Gestión y acceso cifrados. No editar ni reemplazar con copias locales. |
+| `privado/` | Copias y materiales locales; está en `.gitignore`, nunca subir. |
 
-## Datos
+## Datos y seguridad
 
-### `data/stock.json` (público)
-```json
-{ "actualizado": "YYYY-MM-DD", "telefono": "…", "titulo": "…",
-  "categorias": [{ "id": "masc|fem|nicho|micado", "nombre": "…", "sub": "…", "precio": 15, "cls": "sm|sf|sn|sk" }],
-  "productos":  [{ "ref": "128", "nombre": "Sauvage", "marca": "Dior", "cat": "masc", "orden": 5, "stock": 1, "muestra": true }] }
-```
-Solo stock y muestras. **No** poner aquí costes, ventas ni clientes. `ref` es el número del proveedor (sin el prefijo VG).
+- `stock.json` no debe contener costes, ventas ni clientes. La gestión es AES-GCM-256 con clave PBKDF2-SHA256
+  (250 000 iteraciones); el formato actual es v2. Antes de cambiar su estructura, revisa `normalizar()`, aumenta `v`
+  y añade migración.
+- Invariante: `stock(ref) = recibido − vendido + ajustes`. Precio y coste se guardan en cada venta.
+- No subas tokens, claves, QR de configuración ni datos de clientes sin cifrar. La app conserva credenciales por
+  dispositivo; usa un fine-grained PAT de la organización con `Contents: Read and write`. Los QR contienen secretos:
+  enséñalos solo en persona.
 
-### Archivos cifrados
-Envoltorio común: `{ v:1, alg, iter:250000, salt, iv, data }` — AES-GCM-256 con clave derivada por PBKDF2-SHA256 de la
-**clave de gestión** (frase que solo conoce la familia; es también la contraseña de «Acceso administradores»).
-Sin la clave no se pueden leer; si se pierde, se pierde el registro (por eso existe *Exportar copia*).
+## Comportamiento que hay que preservar
 
-Contenido descifrado de `ventas.enc.json` (gestión v2):
-```js
-{ v: 2,
-  costes:   { masc: 8, fem: 8, nicho: 8, micado: 6.5 },
-  pedidos:  [{ id, nombre, fecha, estado: 'pendiente'|'recibido'|'cancelado', fechaRecibido?, lineas: [{ ref, cant, coste }] }],
-  ventas:   [{ id, fecha, ref, cant, precio, coste, origen: 'stock'|'encargo', encargo?, cliente, nota }],
-  encargos: [{ id, fecha, ref, cant, cliente, contacto, nota, pagado, estado: 'pendiente'|'entregado'|'cancelado', fechaEntrega?, venta? }],
-  ajustes:  { [ref]: enteroAcumulado },   // correcciones manuales de stock
-  avisos:   { canal, ventas: bool, encargos: bool },   // opcional, ntfy
-  log:      [{ t: ISO, desc }] }          // máx. 300
-```
-Invariante: `stock(ref) = Σ recibido − Σ vendido + ajustes(ref)`. El panel marca con ≠ los descuadres.
-Precio y coste se guardan en cada venta.
+- La gestión está en `admin.html`; vendedor no ve cifras económicas. Los detalles de configuración están en README.
+- `#resumenProductos` agrupa por producto en bloques Colonias/Micados; Colonias se subdivide en Masculinas, Femeninas
+  y Nicho. Los productos se ordenan numéricamente por referencia ascendente. El detalle desplegable incluye encargos
+  y líneas de pedidos al proveedor con acciones. Los pedidos anulados siguen en el archivo plegable
+  `#seguimientoCancelados`.
+- `guardar()` escribe en GitHub; una interacción de escritura puede cambiar los datos reales. Durante pruebas usa datos
+  ficticios y simula GitHub API y ntfy. Nunca pruebes acciones de escritura con credenciales reales del navegador.
 
-## Cómo funciona `admin.html`
+## Reglas de cambio, prueba y publicación
 
-- **Configuración por dispositivo** en `localStorage['vs4eso.cfg'] = { owner, repo, token, clave, modo }`.
-  En `*.github.io` el owner/repo se deducen del dominio. `modo`: `'completo'` o `'vendedor'`.
-- **Token**: *fine-grained PAT* con *Resource owner* = organización `ventasolidariadani4eso`, acceso al repo y
-  permiso **Contents: Read and write**. Un token del usuario personal ya no sirve (da 403 al escribir).
-  Al renovarlo: pegarlo en *Ajustes* de un dispositivo → *Guardar y conectar* → *Activar / actualizar acceso con contraseña*
-  → regenerar los QR de los móviles en modo vendedor.
-- **Tres formas de configurar un dispositivo**:
-  1. *Ajustes* manual (token + clave).
-  2. **Acceso administradores** (`admin.html?admin`): solo contraseña; descifra `data/acceso.enc.json`. El dispositivo
-     se recuerda (casilla «Recordar», marcada por defecto). Si el dispositivo estaba en modo vendedor, con la contraseña
-     pasa a gestión completa.
-  3. **QR / enlace** `admin.html#cfg=<base64url(JSON {o,r,t,k,m})>` generado en *Ajustes → Configurar otro móvil*
-     («solo vender» o «gestión completa»). Contiene secretos: solo en persona.
-- **Modo vendedor** (móvil del alumno): solo productos con stock y botón *Vendido*; justo debajo, el bloque
-  **«Vendido hoy»** (`#vendHoy`), **siempre visible** (sin ventas muestra un aviso), con un botón *Anular* por cada venta
-  del día (`fecha === hoy()`); las de días anteriores solo se anulan desde *Ventas* en gestión completa. Después,
-  formulario *Apuntar un pedido* con destinatario obligatorio y lista de pedidos pendientes; sin cifras económicas.
-  No pide contraseña. Lo pinta `pintarVend()`.
-- **Pestañas**: Panel · Stock · **Encargos y pedidos** · Ventas · Ajustes. Desde el 19/11/2026 ya **no existe la pestaña
-  Pedidos**: está fusionada con Encargos en `#v-enc` para decidir los pedidos al proveedor viendo los encargos.
-- **Seguimiento unificado** (`#resumenProductos`, lo construyen `pintarSeguimiento()` y
-  `pintarResumenProductos()`): una tabla agrupada por referencia en bloques de Colonias y Micados. Cada fila resume
-  ventas, encargos pendientes/entregados, pedidos al proveedor pendientes/recibidos, stock y unidades aún por pedir.
-  *Ver seguimiento* despliega en esa misma fila los encargos de clientes y las líneas de pedidos de ese producto,
-  con fechas, cobertura, estados y acciones. El ranking se alterna entre más vendidas (ventas acumuladas) y más
-  encargadas (pendientes + entregadas); un encargo entregado también figura como venta. `#encQ` filtra los productos
-  y registros correspondientes.
-  Los encargos distinguen *Pendiente de entrega*, *Entregado* (con fecha) y *Cancelado*; los pedidos de proveedor,
-  *Por recibir* y *Recibido* (con fecha). Los pedidos anulados se conservan en `G.pedidos`, fuera del cálculo de
-  stock/costes, en la sección plegable inferior `#seguimientoCancelados`; se pueden reactivar desde allí. El estado
-  de entrega al cliente no se confunde con la recepción del proveedor. Las fechas muestran también el día de la
-  semana.
-  `cobertura()` reparte por producto las unidades entre encargos pendientes, por antigüedad: primero stock y luego
-  cada pedido aún no recibido, del más antiguo al más nuevo. En las filas de encargos muestra si la cobertura viene
-  de stock, de un pedido proveedor o si faltan unidades; en las líneas de proveedor indica los encargos que cubre.
-  Es un cálculo visual, no se guarda en los datos. El resumen `#faltan` informa las unidades por pedir;
-  **Pedir lo que falta** (`#pedirFalt`) precompleta el formulario.
-- Los formularios *Nuevo encargo* (`<details id="dEnc">`) y *Nuevo pedido al proveedor* (`<details id="dPed">`)
-  están en la misma vista. Los pedidos por recibir ofrecen *Marcar recibido* y *Anular pedido* (doble pulsación);
-  los recibidos permiten *Deshacer recepción*. Los pedidos anulados se archivan plegados y permiten *Reactivar
-  pedido*. Los encargos pendientes permiten marcar el pago, *Entregar* o cancelar; los entregados/cancelados
-  permiten *Reabrir*. Al abrir *Encargos y pedidos*, `setTab('enc')` añade `body.ancho` (la columna central pasa de
-  940 a 1360 px).
-- **Guardado**: `guardar(desc, fn)` → `fn(stockCopia, gestionCopia)` modifica copias y devuelve `true` si tocó el stock;
-  se escribe `stock.json` (si procede) y luego `ventas.enc.json`; ante 409/422 recarga y reintenta una vez. Errores
-  visibles con *toast* (401/403 → «este dispositivo no tiene permiso… QR nuevo»). Validaciones con `fallo('mensaje')`.
-- **Avisos push**: tras guardar una venta o un encargo nuevo/entregado se hace `POST https://ntfy.sh/` con
-  `{topic: canal, title, message, tags}`. El canal (aleatorio, `venta-solidaria-…`) se guarda cifrado en la gestión, así
-  avisan todos los dispositivos. Los móviles se suscriben con la app **ntfy**. Fallos de ntfy se ignoran.
-- Commits **genéricos** (`Actualiza stock`, `Actualiza registro`, `Actualiza acceso`) para no revelar ventas.
-- Botones destructivos con doble pulsación (no hay `confirm()`).
-
-## Reglas para quien modifique el código
-
-1. No añadir servidor, build, frameworks ni servicios de pago. Mantener todo estático y en español.
-2. Nunca escribir tokens, claves ni datos de clientes en el repo, en commits ni en archivos sin cifrar. `privado/` no se sube.
-3. Los datos (`data/*.json`) los cambia la app. Antes de commitear código: `git pull --rebase origin main`
-   (la web hace commits continuamente) y **no** sobrescribir `data/*.json` con copias locales antiguas.
-4. **No ejecutar `git checkout`, `git restore`, `git stash` ni reescribir archivos del repo que no sean objeto de la
-   tarea**: ya ha pasado que otro agente devolvía archivos a versiones antiguas y se perdían cambios. Trabajar PDFs u
-   otros entregables fuera del repo o en `privado/`.
-5. Si cambia la estructura de la gestión, subir `v` y migrar en `normalizar()` (ya migra desde v1).
-6. Probar en local con `python -m http.server 8000`. Para `admin.html`, simular `https://api.github.com/**` y
-   `https://ntfy.sh/**` (p. ej. Playwright con almacén en memoria) en vez de usar el repo real.
-   Atajo para probar la interfaz sin conexión ni clave: tras cargar la página, en la consola (o `page.evaluate`):
-   `G = {encargos:[…], ventas:[], pedidos:[], log:[], ajustes:{}, costes:{}}; conectado = true;
-   escribir = async () => 'sha'; cifrar = async () => ({}); pintarTodo(); setTab('enc');`
-   Así se pueden pulsar botones sin escribir nada en GitHub. Probar en anchos ~1400, ~1000, ~700 y ~390 px.
-7. Despliegue (PowerShell):
-   `cd "$HOME\Documents\venta-solidaria-4eso"; git pull --rebase origin main; git add <archivos>; git commit -m "…"; git push`
-   Pages tarda 1–2 min. Comprobar en la web con recarga forzada.
-
-## Estado a 02/12/2026
-
-- Pedido inicial (23 uds, 167,50 €) recibido. Segundo pedido, ajustado según el remito final a 25 uds/182 €, recibido
-  el viernes 27/11/2026. Confirmar si 137 Sauvage Elixir y 246 My Way traen muestra.
-- 8 unidades vendidas antes de la app (108 €), cargadas desde `privado/gestion-inicial-2026-11-13.json`.
-- Token nuevo de la organización en uso; los tokens antiguos deben borrarse. El móvil del alumno debe tener el QR
-  generado con el token nuevo.
-- Avisos ntfy activos y probados.
-- Cambios de interfaz 14–19/11/2026: modo vendedor con «Vendido hoy» siempre visible y *Anular*; Encargos agrupados
-  por cliente en tarjetas compactas, buscador y *Entregar todo*; Encargos y Pedidos fusionados en una pestaña.
-  El 02/12/2026 se unificó su seguimiento en una tabla con estado de entrega al cliente y recepción del proveedor
-  (ver «Cómo funciona `admin.html`»).
-- Pendiente/ideas: renovar el token antes de que caduque; exportar copia de seguridad semanal; al terminar la venta,
-  exportar copia final y desactivar Pages o archivar el repo.
+1. Mantén el sitio estático, en español y sin servicios nuevos de runtime. Actualiza la documentación directamente
+   relacionada.
+2. Revisa `git status` y los cambios antes de editar. No descartes cambios ajenos ni uses `git checkout`, `git restore`
+   o `git stash`. No incluyas `data/*.json` en cambios de código ni los reemplaces con copias antiguas; la web los
+   actualiza continuamente. Corrige datos mediante la app salvo petición explícita.
+3. Prueba lo mínimo pertinente. Para vista local: `python -m http.server 8000`; para `admin.html`, usa almacén y
+   respuestas API ficticios. Comprueba anchos aproximados de 1400, 1000, 700 y 390 px.
+4. Antes de publicar, confirma que solo preparas archivos de la tarea; integra `origin/main` con rebase sin perder
+   cambios remotos, y publica solo si se solicita. Usa mensajes de commit genéricos que no revelen actividad de venta.
+   Pages se despliega desde `main`; comprueba el workflow y la web tras publicar.
