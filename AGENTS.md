@@ -85,18 +85,18 @@ Precio y coste se guardan en cada venta.
   No pide contraseña. Lo pinta `pintarVend()`.
 - **Pestañas**: Panel · Stock · **Encargos y pedidos** · Ventas · Ajustes. Desde el 19/11/2026 ya **no existe la pestaña
   Pedidos**: está fusionada con Encargos en `#v-enc` para decidir los pedidos al proveedor viendo los encargos.
-- **Seguimiento unificado** (`#seguimiento`, lo pinta `pintarSeguimiento()`): una tabla con una fila por encargo y
-  una fila por producto de cada pedido al proveedor. Columnas: fecha, tipo, producto, cliente/pedido, unidades,
-  cobertura, entrega/recepción y acciones. En encargos, el estado distingue *Pendiente de entrega*, *Entregado*
-  (con fecha) y *Cancelado*; en pedidos de proveedor, *Por recibir*, *Recibido* (con fecha) y *Anulado*. Los pedidos
-  anulados se conservan en `G.pedidos`, fuera del cálculo de stock/costes, en la sección plegable inferior
-  `#seguimientoCancelados`; se pueden reactivar desde allí. El estado de entrega al cliente no se confunde con la
-  recepción del proveedor. Las fechas de pedido y entrega/recepción muestran también el día de la semana. La
-  búsqueda `#encQ` filtra ambos tipos de fila.
-  El resumen `#resumenProductos` agrupa por referencia en bloques de Colonias y Micados ventas, encargos
-  pendientes/entregados, pedidos al proveedor pendientes/recibidos, stock actual y unidades aún por pedir. El
-  ranking se alterna entre más vendidas (ventas acumuladas) y más encargadas (pendientes + entregadas); un encargo
-  entregado también figura como venta.
+- **Seguimiento unificado** (`#resumenProductos`, lo construyen `pintarSeguimiento()` y
+  `pintarResumenProductos()`): una tabla agrupada por referencia en bloques de Colonias y Micados. Cada fila resume
+  ventas, encargos pendientes/entregados, pedidos al proveedor pendientes/recibidos, stock y unidades aún por pedir.
+  *Ver seguimiento* despliega en esa misma fila los encargos de clientes y las líneas de pedidos de ese producto,
+  con fechas, cobertura, estados y acciones. El ranking se alterna entre más vendidas (ventas acumuladas) y más
+  encargadas (pendientes + entregadas); un encargo entregado también figura como venta. `#encQ` filtra los productos
+  y registros correspondientes.
+  Los encargos distinguen *Pendiente de entrega*, *Entregado* (con fecha) y *Cancelado*; los pedidos de proveedor,
+  *Por recibir* y *Recibido* (con fecha). Los pedidos anulados se conservan en `G.pedidos`, fuera del cálculo de
+  stock/costes, en la sección plegable inferior `#seguimientoCancelados`; se pueden reactivar desde allí. El estado
+  de entrega al cliente no se confunde con la recepción del proveedor. Las fechas muestran también el día de la
+  semana.
   `cobertura()` reparte por producto las unidades entre encargos pendientes, por antigüedad: primero stock y luego
   cada pedido aún no recibido, del más antiguo al más nuevo. En las filas de encargos muestra si la cobertura viene
   de stock, de un pedido proveedor o si faltan unidades; en las líneas de proveedor indica los encargos que cubre.
