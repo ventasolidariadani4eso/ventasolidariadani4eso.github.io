@@ -705,7 +705,7 @@ function cardPed(pd){
     +pd.lineas.map(l=>'<tr><td class="l">'+esc(nom(l.ref))+'</td><td>'+n(l.cant)+'</td><td>'+eur(Number(l.coste||0))+'</td><td>'+eur(n(l.cant)*Number(l.coste||0))+'</td></tr>').join('')+'</tbody></table></div></details>'
     +'<div class="row2">'+(rec
       ?'<button class="btn ghost" data-ped="desrecibir" data-id="'+esc(pd.id)+'" data-confirm="1"'+(off?' disabled':'')+'>Deshacer recepción</button>'
-      :'<button class="btn" data-ped="recibir" data-id="'+esc(pd.id)+'"'+(off?' disabled':'')+'>Marcar recibido</button><button class="btn ghost" data-ped="borrar" data-id="'+esc(pd.id)+'" data-confirm="1"'+(off?' disabled':'')+'>Eliminar</button>')
+      :'<button class="btn" data-ped="recibir" data-id="'+esc(pd.id)+'"'+(off?' disabled':'')+'>Marcar recibido</button><button class="btn ghost" data-ped="borrar" data-id="'+esc(pd.id)+'" data-confirm="Anular pedido"'+(off?' disabled':'')+'>Anular pedido</button>')
     +'</div></div>';
 }
 function pintarPed(){
@@ -817,7 +817,7 @@ const pS=(s,ref)=>s.productos.find(p=>p.ref===ref)||fallo('Producto '+ref+' no e
 function necesitaConfirmar(b){
   if(!b.dataset.confirm) return false;
   if(b.dataset.armado){ delete b.dataset.armado; return false; }
-  b.dataset.armado='1'; const txt=b.textContent; b.textContent='¿Seguro? Pulsa otra vez';
+  b.dataset.armado='1'; const txt=b.textContent; b.textContent=b.dataset.confirm==='1'?'¿Seguro? Pulsa otra vez':'¿'+b.dataset.confirm+'? Pulsa otra vez';
   setTimeout(()=>{ if(b.isConnected&&b.dataset.armado){ delete b.dataset.armado; b.textContent=txt; } },4000); return true;
 }
 document.addEventListener('click',async ev=>{
@@ -866,7 +866,7 @@ document.addEventListener('click',async ev=>{
     if(k==='desrecibir') await guardar('Recepción deshecha: '+(pd0.nombre||''),(s,g)=>{ const pd=g.pedidos.find(x=>x.id===id);
       for(const l of pd.lineas){ const p=pS(s,l.ref); if(n(p.stock)<n(l.cant)) fallo('No se puede deshacer: ya se vendieron unidades de '+p.nombre); }
       for(const l of pd.lineas){ const p=pS(s,l.ref); p.stock=n(p.stock)-n(l.cant); } pd.estado='pendiente'; delete pd.fechaRecibido; return true; });
-    if(k==='borrar') await guardar('Pedido eliminado: '+(pd0.nombre||''),(s,g)=>{ const pd=g.pedidos.find(x=>x.id===id); if(pd&&pd.estado==='recibido') fallo('Primero deshaz la recepción'); g.pedidos=g.pedidos.filter(x=>x.id!==id); return false; });
+    if(k==='borrar') await guardar('Pedido anulado: '+(pd0.nombre||''),(s,g)=>{ const pd=g.pedidos.find(x=>x.id===id); if(pd&&pd.estado==='recibido') fallo('Primero deshaz la recepción'); g.pedidos=g.pedidos.filter(x=>x.id!==id); return false; });
     return; }
   if(b.dataset.ven==='anular'){ const v0=G.ventas.find(x=>x.id===id); if(!v0) return;
     await guardar('Venta anulada: '+nom(v0.ref)+' × '+v0.cant,(s,g)=>{ const v=g.ventas.find(x=>x.id===id); if(!v) return false; g.ventas=g.ventas.filter(x=>x.id!==id);
