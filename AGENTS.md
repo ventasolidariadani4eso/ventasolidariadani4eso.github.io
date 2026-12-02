@@ -36,7 +36,7 @@ Venta solidaria de colonias (15 €; coste 8 €) y micados (12 €; coste 6,50 
 - `#resumenProductos` agrupa por producto en bloques Colonias/Micados; Colonias se subdivide en Masculinas, Femeninas
   y Nicho. Los productos se ordenan numéricamente por referencia ascendente. El detalle desplegable incluye encargos
   y líneas de pedidos al proveedor con acciones. Los pedidos anulados siguen en el archivo plegable
-  `#seguimientoCancelados`.
+  `#seguimientoCancelados`. El gradiente verde indica ventas relativas por categoría; el naranja señala pendientes.
 - `guardar()` escribe en GitHub; una interacción de escritura puede cambiar los datos reales. Durante pruebas usa datos
   ficticios y simula GitHub API y ntfy. Nunca pruebes acciones de escritura con credenciales reales del navegador.
 

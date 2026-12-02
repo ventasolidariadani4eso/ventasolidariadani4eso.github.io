@@ -57,8 +57,9 @@ Es HTML estático, sin servidor ni IA: funciona en GitHub Pages y se mantiene so
   Dentro de *Colonias*, los productos se separan en *Masculinas*, *Femeninas* y *Nicho*. Cada fila resume ventas,
   encargos por entregar/entregados, pedidos al proveedor por recibir/recibidos, stock y
   unidades por pedir; el orden es numérico ascendente por referencia. *Ver seguimiento* despliega los encargos de
-  clientes y líneas de pedidos de ese producto,
-  con fechas, cobertura, estado y acciones (entregar, cambiar el pago, cancelar, reabrir, recibir o deshacer recepción).
+  clientes y líneas de pedidos de ese producto. El verde gana intensidad según las ventas de cada categoría; el
+  naranja destaca encargos por entregar, pedidos por recibir y unidades que faltan. El detalle incluye fechas,
+  cobertura, estado y acciones (entregar, cambiar el pago, cancelar, reabrir, recibir o deshacer recepción).
   Los pedidos anulados permanecen en una sección plegable inferior y se pueden reactivar. Las fechas incluyen el día
   de la semana; el buscador filtra productos y registros. Los formularios *Nuevo encargo* y *Nuevo pedido al proveedor*
   están en la misma vista; *Pedir lo que falta* prepara un pedido con unidades aún no cubiertas.

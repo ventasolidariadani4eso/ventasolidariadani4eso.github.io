@@ -47,6 +47,12 @@
 .resumen-productos .rp-detalle{width:26%}
 .resumen-productos th:first-child,.resumen-productos td:first-child{text-align:left;white-space:normal}
 .resumen-productos .falta{color:var(--warn);font-weight:600}
+.resumen-productos tr.destacado td{background-color:var(--chip)}
+.resumen-productos tr td.aviso-pendiente{color:var(--warn);font-weight:700;background-color:var(--chip)}
+@supports (background-color:color-mix(in srgb,var(--ok) 20%,var(--surface))){
+  .resumen-productos tr.destacado td{background-color:color-mix(in srgb,var(--ok) var(--ventas-intensidad),var(--surface))}
+  .resumen-productos tr td.aviso-pendiente{background-color:color-mix(in srgb,var(--warn) 14%,var(--surface))}
+}
 .resumen-productos td.detalle{min-width:180px}
 .resumen-detalle>summary{cursor:pointer;font-weight:600;white-space:nowrap}
 .resumen-detalle .tbl{margin-top:8px}
@@ -311,7 +317,7 @@ body.ancho .wrap{max-width:1360px}
         <div class="resumen-productos-head">
           <h3>Seguimiento por producto</h3>
         </div>
-        <p class="small resumen-productos-nota">Ordenado por número de referencia, de menor a mayor. Abre el detalle de cada producto para gestionar sus encargos y pedidos.</p>
+        <p class="small resumen-productos-nota">Ordenado por número de referencia, de menor a mayor. El verde gana intensidad según las ventas de cada categoría; el naranja destaca encargos por entregar, pedidos por recibir y unidades que faltan. Abre el detalle para gestionar cada producto.</p>
         <div class="tbl" id="resumenProductos"></div>
       </div>
       <div id="seguimientoCancelados"></div>
@@ -786,16 +792,23 @@ function pintarResumenProductos(R,detallesPorRef){
   const visibles=encQ?filas.filter(x=>claveCli([x.ref,x.producto?.nombre,x.producto?.marca].join(' ')).includes(encQ)||detallesPorRef.has(x.ref)):filas;
   if(!visibles.length){ tabla.innerHTML='<p class="small" style="padding:10px">'+(encQ?'No hay productos o registros que coincidan con la búsqueda.':'Todavía no hay productos con ventas, encargos, pedidos o stock.')+'</p>'; return; }
   const celda=(valor,label,clase='')=>'<td class="num'+(clase?' '+clase:'')+'" data-label="'+label+'">'+n(valor)+'</td>';
-  const tablaProductos=productos=>'<table class="resumen-productos"><colgroup><col class="rp-producto"><col class="rp-vendidas"><col class="rp-por-entregar"><col class="rp-entregadas"><col class="rp-por-recibir"><col class="rp-recibidas"><col class="rp-stock"><col class="rp-falta"><col class="rp-detalle"></colgroup><thead><tr><th>Producto</th><th>Vendidas</th><th>Por entregar</th><th>Entregadas</th><th>Por recibir</th><th>Recibidas</th><th>Stock</th><th>Falta pedir</th><th>Detalle</th></tr></thead><tbody>'
+  const tablaProductos=productos=>{
+    const maxVendidas=Math.max(0,...productos.map(x=>x.vendidas));
+    return '<table class="resumen-productos"><colgroup><col class="rp-producto"><col class="rp-vendidas"><col class="rp-por-entregar"><col class="rp-entregadas"><col class="rp-por-recibir"><col class="rp-recibidas"><col class="rp-stock"><col class="rp-falta"><col class="rp-detalle"></colgroup><thead><tr><th>Producto</th><th>Vendidas</th><th>Por entregar</th><th>Entregadas</th><th>Por recibir</th><th>Recibidas</th><th>Stock</th><th>Falta pedir</th><th>Detalle</th></tr></thead><tbody>'
     +productos.map(x=>{
       const detalles=detallesPorRef.get(x.ref)||[];
       const detalle=detalles.length?'<details class="resumen-detalle"><summary>Ver seguimiento ('+detalles.length+')</summary><div class="tbl">'+tablaSeguimiento(detalles.map(d=>d.html).join(''))+'</div></details>':'<span class="small">Sin encargos ni pedidos</span>';
-      return '<tr><td class="l" data-label="Producto"><strong>'+esc(nom(x.ref))+'</strong></td>'
-        +celda(x.vendidas,'Vendidas')+celda(x.encargosPendientes,'Por entregar')+celda(x.encargosEntregados,'Entregadas')
-        +celda(x.pedidosPendientes,'Por recibir')+celda(x.pedidosRecibidos,'Recibidas')+celda(x.stock,'Stock')
-        +celda(x.falta,'Falta pedir',x.falta?'falta':'')+'<td class="l detalle" data-label="Detalle">'+detalle+'</td></tr>';
+      const intensidad=maxVendidas?Math.round(x.vendidas/maxVendidas*24):0;
+      const resaltado=x.vendidas?' class="destacado" style="--ventas-intensidad:'+intensidad+'%"':'';
+      return '<tr'+resaltado+'><td class="l" data-label="Producto"><strong>'+esc(nom(x.ref))+'</strong></td>'
+        +celda(x.vendidas,'Vendidas')+celda(x.encargosPendientes,'Por entregar',x.encargosPendientes?'aviso-pendiente':'')
+        +celda(x.encargosEntregados,'Entregadas')
+        +celda(x.pedidosPendientes,'Por recibir',x.pedidosPendientes?'aviso-pendiente':'')
+        +celda(x.pedidosRecibidos,'Recibidas')+celda(x.stock,'Stock')
+        +celda(x.falta,'Falta pedir',x.falta?'falta aviso-pendiente':'')+'<td class="l detalle" data-label="Detalle">'+detalle+'</td></tr>';
     }).join('')
     +'</tbody></table>';
+  };
   const sinProductos='<p class="small" style="padding:6px 10px;margin:0">Sin productos con actividad.</p>';
   const tablaGrupo=(titulo,productos)=>'<section class="resumen-grupo"><h4>'+titulo+'</h4>'
     +(productos.length?tablaProductos(productos):sinProductos)+'</section>';
