@@ -46,9 +46,10 @@
 .resumen-productos .rp-entregadas{width:25%}
 .resumen-productos .rp-falta{width:13%}
 .resumen-productos th:first-child,.resumen-productos td:first-child{text-align:left;white-space:normal}
+.resumen-productos th:not(:first-child),.resumen-productos td:not(:first-child){text-align:center}
 .resumen-productos .falta{color:var(--warn);font-weight:600}
-.resumen-productos .rp-clientes-pendientes,.resumen-productos .rp-entregas-datos{display:block;color:var(--fg);font-size:11px;font-weight:400;line-height:1.3;text-align:left;white-space:normal;overflow-wrap:anywhere;margin-top:3px}
-.resumen-productos .rp-cliente-entrega{display:block;width:100%;margin-top:3px;padding:3px;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;font-size:inherit;font-weight:400;line-height:1.3;text-align:left;white-space:normal;overflow-wrap:anywhere;cursor:pointer;text-decoration:underline;text-decoration-style:dotted}
+.resumen-productos .rp-clientes-pendientes,.resumen-productos .rp-entregas-datos{display:block;color:var(--fg);font-size:11px;font-weight:400;line-height:1.3;text-align:center;white-space:normal;overflow-wrap:anywhere;margin-top:3px}
+.resumen-productos .rp-cliente-entrega{display:block;width:100%;margin-top:3px;padding:3px;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;font-size:inherit;font-weight:400;line-height:1.3;text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer;text-decoration:underline;text-decoration-style:dotted}
 .resumen-productos .rp-cliente-entrega:hover:not(:disabled){background:var(--surface)}
 .resumen-productos .rp-cliente-entrega:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
 .resumen-productos .rp-cliente-entrega:disabled{cursor:not-allowed;opacity:.65;text-decoration:none}
@@ -74,9 +75,9 @@
   .resumen-productos thead{display:none}
   .resumen-productos tbody{display:flex;flex-direction:column;gap:8px;padding:8px}
   .resumen-productos tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:8px;border:1px solid var(--line);border-radius:8px}
-  .resumen-productos td{display:block;border:0;padding:4px;text-align:left!important;white-space:normal}
+  .resumen-productos td{display:block;border:0;padding:4px;text-align:center!important;white-space:normal}
   .resumen-productos td:before{content:attr(data-label);display:block;margin-bottom:2px;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
-  .resumen-productos td[data-label="Producto"]{grid-column:1/-1}
+  .resumen-productos td[data-label="Producto"]{grid-column:1/-1;text-align:left!important}
   .resumen-productos td[data-label="Producto"]:before{display:none}
 }
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
