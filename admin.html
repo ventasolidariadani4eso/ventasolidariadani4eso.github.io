@@ -40,13 +40,14 @@
 .resumen-subgrupo h5{font-size:14px;margin:0;padding:4px 10px;color:var(--muted)}
 .resumen-productos{min-width:1080px;table-layout:fixed}
 .resumen-productos .rp-producto{width:19%}
+.resumen-productos .rp-stock{width:6%}
 .resumen-productos .rp-vendidas{width:7%}
 .resumen-productos .rp-por-entregar,.resumen-productos .rp-falta{width:9%}
-.resumen-productos .rp-entregadas,.resumen-productos .rp-por-recibir,.resumen-productos .rp-recibidas{width:8%}
-.resumen-productos .rp-stock{width:6%}
-.resumen-productos .rp-detalle{width:26%}
+.resumen-productos .rp-entregadas{width:8%}
+.resumen-productos .rp-detalle{width:42%}
 .resumen-productos th:first-child,.resumen-productos td:first-child{text-align:left;white-space:normal}
 .resumen-productos .falta{color:var(--warn);font-weight:600}
+.resumen-productos .rp-clientes-pendientes{display:block;color:var(--fg);font-size:11px;font-weight:400;line-height:1.3;text-align:left;white-space:normal;overflow-wrap:anywhere;margin-top:3px}
 .resumen-productos tr.destacado td{background-color:var(--chip)}
 .resumen-productos tr td.aviso-pendiente{color:var(--warn);font-weight:700;background-color:var(--chip)}
 @supports (background-color:color-mix(in srgb,var(--ok) 20%,var(--surface))){
@@ -752,8 +753,9 @@ function pintarPed(){
   $('pedsRec').innerHTML=rec.length?'<details><summary>Recibidos ('+rec.length+')</summary><div class="cards" style="margin-top:8px">'+rec.map(cardPed).join('')+'</div></details>':'';
   alinearTablas();
 }
-function tablaSeguimiento(filas){
-  return '<table class="tracking"><thead><tr><th class="l">Fecha</th><th class="l">Tipo</th><th class="l">Producto</th><th class="l">Cliente / pedido</th><th class="num">Uds</th><th class="l">Cobertura</th><th class="l">Entrega / recepción</th><th class="l">Acciones</th></tr></thead><tbody>'+filas+'</tbody></table>';
+function tablaSeguimiento(filas,incluirProducto=true){
+  const producto=incluirProducto?'<th class="l">Producto</th>':'';
+  return '<table class="tracking"><thead><tr><th class="l">Fecha</th><th class="l">Tipo</th>'+producto+'<th class="l">Cliente / pedido</th><th class="num">Uds</th><th class="l">Cobertura</th><th class="l">Entrega / recepción</th><th class="l">Acciones</th></tr></thead><tbody>'+filas+'</tbody></table>';
 }
 function pintarResumenProductos(R,detallesPorRef){
   const tabla=$('resumenProductos');
@@ -762,14 +764,18 @@ function pintarResumenProductos(R,detallesPorRef){
   const porRef=new Map();
   const fila=ref=>{
     const key=String(ref||'');
-    if(!porRef.has(key)) porRef.set(key,{ref:key,producto:prod(key),vendidas:0,encargosPendientes:0,encargosEntregados:0,pedidosPendientes:0,pedidosRecibidos:0});
+    if(!porRef.has(key)) porRef.set(key,{ref:key,producto:prod(key),vendidas:0,encargosPendientes:0,clientesPendientes:new Map(),encargosEntregados:0,pedidosPendientes:0,pedidosRecibidos:0});
     return porRef.get(key);
   };
   const sumar=(ref,campo,cant)=>{ fila(ref)[campo]+=n(cant); };
   for(const p of stock.productos) fila(p.ref).producto=p;
   for(const v of (G.ventas||[])) sumar(v.ref,'vendidas',v.cant);
   for(const e of (G.encargos||[])){
-    if(e.estado==='pendiente') sumar(e.ref,'encargosPendientes',e.cant);
+    if(e.estado==='pendiente'){
+      const x=fila(e.ref), cantidad=n(e.cant), cliente=String(e.cliente||'').trim()||'Sin nombre';
+      x.encargosPendientes+=cantidad;
+      x.clientesPendientes.set(cliente,(x.clientesPendientes.get(cliente)||0)+cantidad);
+    }
     else if(e.estado==='entregado') sumar(e.ref,'encargosEntregados',e.cant);
   }
   for(const pd of (G.pedidos||[])){
@@ -794,17 +800,18 @@ function pintarResumenProductos(R,detallesPorRef){
   const celda=(valor,label,clase='')=>'<td class="num'+(clase?' '+clase:'')+'" data-label="'+label+'">'+n(valor)+'</td>';
   const tablaProductos=productos=>{
     const maxVendidas=Math.max(0,...productos.map(x=>x.vendidas));
-    return '<table class="resumen-productos"><colgroup><col class="rp-producto"><col class="rp-vendidas"><col class="rp-por-entregar"><col class="rp-entregadas"><col class="rp-por-recibir"><col class="rp-recibidas"><col class="rp-stock"><col class="rp-falta"><col class="rp-detalle"></colgroup><thead><tr><th>Producto</th><th>Vendidas</th><th>Por entregar</th><th>Entregadas</th><th>Por recibir</th><th>Recibidas</th><th>Stock</th><th>Falta pedir</th><th>Detalle</th></tr></thead><tbody>'
+    return '<table class="resumen-productos"><colgroup><col class="rp-producto"><col class="rp-stock"><col class="rp-vendidas"><col class="rp-por-entregar"><col class="rp-entregadas"><col class="rp-falta"><col class="rp-detalle"></colgroup><thead><tr><th>Producto</th><th>Stock</th><th>Vendidas</th><th>Por entregar</th><th>Entregadas</th><th>Falta pedir</th><th>Detalle</th></tr></thead><tbody>'
     +productos.map(x=>{
       const detalles=detallesPorRef.get(x.ref)||[];
-      const detalle=detalles.length?'<details class="resumen-detalle"><summary>Ver seguimiento ('+detalles.length+')</summary><div class="tbl">'+tablaSeguimiento(detalles.map(d=>d.html).join(''))+'</div></details>':'<span class="small">Sin encargos ni pedidos</span>';
+      const detalle=detalles.length?'<details class="resumen-detalle"><summary>Ver seguimiento ('+detalles.length+')</summary><div class="tbl">'+tablaSeguimiento(detalles.map(d=>d.html).join(''),false)+'</div></details>':'<span class="small">Sin encargos ni pedidos</span>';
       const intensidad=maxVendidas?Math.round(x.vendidas/maxVendidas*24):0;
       const resaltado=x.vendidas?' class="destacado" style="--ventas-intensidad:'+intensidad+'%"':'';
+      const porEntregar=x.encargosPendientes
+        ?'<td class="num aviso-pendiente" data-label="Por entregar"><strong>'+n(x.encargosPendientes)+'</strong><span class="rp-clientes-pendientes">'+[...x.clientesPendientes].sort(([a],[b])=>a.localeCompare(b,'es')).map(([cliente,cant])=>esc(cliente)+' ×'+n(cant)).join('<br>')+'</span></td>'
+        :celda(0,'Por entregar');
       return '<tr'+resaltado+'><td class="l" data-label="Producto"><strong>'+esc(nom(x.ref))+'</strong></td>'
-        +celda(x.vendidas,'Vendidas')+celda(x.encargosPendientes,'Por entregar',x.encargosPendientes?'aviso-pendiente':'')
+        +celda(x.stock,'Stock')+celda(x.vendidas,'Vendidas')+porEntregar
         +celda(x.encargosEntregados,'Entregadas')
-        +celda(x.pedidosPendientes,'Por recibir',x.pedidosPendientes?'aviso-pendiente':'')
-        +celda(x.pedidosRecibidos,'Recibidas')+celda(x.stock,'Stock')
         +celda(x.falta,'Falta pedir',x.falta?'falta aviso-pendiente':'')+'<td class="l detalle" data-label="Detalle">'+detalle+'</td></tr>';
     }).join('')
     +'</tbody></table>';
@@ -876,7 +883,7 @@ function pintarSeguimiento(){
   registros.sort(ordenar);
   registrosAnulados.sort(ordenar);
 
-  const pintarFila=r=>{
+  const pintarFila=(r,incluirProducto=true)=>{
     if(r.tipo==='encargo'){
       const e=r.encargo, p=prod(e.ref), cob=COB.porEnc[e.id], esPendiente=e.estado==='pendiente', esEntregado=e.estado==='entregado';
       const partes=(cob?.partes||[]).map(parte=>parte.id
@@ -893,7 +900,8 @@ function pintarSeguimiento(){
       const acciones=esPendiente
         ?'<div class="row2"><button class="mtg" aria-pressed="'+(e.pagado?'true':'false')+'" data-enc="pagado" data-id="'+esc(e.id)+'"'+(off?' disabled':'')+'>'+(e.pagado?'Pagado':'Sin pagar')+'</button><button class="btn" data-enc="entregar" data-id="'+esc(e.id)+'"'+(n(p?.stock)<n(e.cant)||off?' disabled':'')+'>Entregar</button><button class="x" title="Cancelar encargo" aria-label="Cancelar encargo" data-enc="cancelar" data-id="'+esc(e.id)+'" data-confirm="1"'+(off?' disabled':'')+'>×</button></div>'
         :'<button class="btn ghost" data-enc="reabrir" data-id="'+esc(e.id)+'" data-confirm="1"'+(off?' disabled':'')+'>Reabrir</button>';
-      return '<tr><td class="l" data-label="Fecha">'+fmtFDia(e.fecha)+'</td><td class="l tipo" data-label="Tipo">Encargo</td><td class="l" data-label="Producto">'+esc(nom(e.ref))+' × '+n(e.cant)+(e.nota?'<span class="small producto-linea">'+esc(e.nota)+'</span>':'')+'</td><td class="l" data-label="Cliente / pedido">'+cliente+'</td><td class="num" data-label="Unidades">'+n(e.cant)+'</td><td class="l cobertura" data-label="Cobertura">'+cobertura+'</td><td class="l estado" data-label="Entrega / recepción">'+estado+'</td><td class="l acciones" data-label="Acciones">'+acciones+'</td></tr>';
+      const producto=incluirProducto?'<td class="l" data-label="Producto">'+esc(nom(e.ref))+' × '+n(e.cant)+(e.nota?'<span class="small producto-linea">'+esc(e.nota)+'</span>':'')+'</td>':'';
+      return '<tr><td class="l" data-label="Fecha">'+fmtFDia(e.fecha)+'</td><td class="l tipo" data-label="Tipo">Encargo</td>'+producto+'<td class="l" data-label="Cliente / pedido">'+cliente+'</td><td class="num" data-label="Unidades">'+n(e.cant)+'</td><td class="l cobertura" data-label="Cobertura">'+cobertura+'</td><td class="l estado" data-label="Entrega / recepción">'+estado+'</td><td class="l acciones" data-label="Acciones">'+acciones+'</td></tr>';
     }
     const pd=r.pedido, rec=pd.estado==='recibido', anulado=pd.estado==='cancelado', off=!conectado||ocupado;
     const acciones=rec
@@ -904,7 +912,7 @@ function pintarSeguimiento(){
       :anulado?'<span class="badge">Anulado</span>':'<span class="badge off">Por recibir</span>';
     const pedido='<strong>'+esc(pd.nombre||'Pedido')+'</strong>';
     return r.lineas.map((linea,i)=>'<tr><td class="l" data-label="Fecha">'+fmtFDia(pd.fecha)+'</td><td class="l tipo" data-label="Tipo">Pedido proveedor</td>'
-      +'<td class="l" data-label="Producto">'+esc(nom(linea.ref))+'</td><td class="l" data-label="Cliente / pedido">'+pedido+'</td>'
+      +(incluirProducto?'<td class="l" data-label="Producto">'+esc(nom(linea.ref))+'</td>':'')+'<td class="l" data-label="Cliente / pedido">'+pedido+'</td>'
       +'<td class="num" data-label="Unidades">'+linea.cant+'</td><td class="l cobertura" data-label="Cobertura">'+(rec?'<span class="badge on">Disponible en stock</span>'
         :anulado?'<span class="small">—</span>'
         :r.cubre[linea.ref]?esc(Object.entries(r.cubre[linea.ref]).map(([cliente,cant])=>cliente+' × '+cant).join(' · ')):'<span class="small">Para stock</span>')+'</td>'
@@ -916,8 +924,8 @@ function pintarSeguimiento(){
     detallesPorRef.get(ref).push({html,fecha:registro.fecha,tipo:registro.tipo,id:registro.id});
   };
   for(const r of registros){
-    if(r.tipo==='encargo'){ agregarDetalle(r.encargo.ref,pintarFila(r),r); continue; }
-    r.lineas.forEach((linea,i)=>agregarDetalle(linea.ref,pintarFila({...r,lineas:[linea],mostrarAccion:i===0}),r));
+    if(r.tipo==='encargo'){ agregarDetalle(r.encargo.ref,pintarFila(r,false),r); continue; }
+    r.lineas.forEach((linea,i)=>agregarDetalle(linea.ref,pintarFila({...r,lineas:[linea],mostrarAccion:i===0},false),r));
   }
   for(const detalles of detallesPorRef.values()) detalles.sort((a,b)=>b.fecha.localeCompare(a.fecha)||a.tipo.localeCompare(b.tipo)||a.id.localeCompare(b.id));
   pintarResumenProductos(R,detallesPorRef);
