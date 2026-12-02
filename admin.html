@@ -27,6 +27,16 @@
 .tracking .acciones .row2{flex-wrap:nowrap}
 .tracking .acciones .btn,.tracking .acciones .mtg{min-height:32px;padding:0 8px;font-size:12px}
 .tracking .producto-linea{display:block}
+.tracking-archivados{margin-top:12px}
+.tracking-archivados>summary{cursor:pointer;font-weight:600}
+.tracking-archivados .tbl{margin-top:8px}
+.resumen-box{display:flex;flex-direction:column;gap:8px}
+.resumen-productos-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.resumen-productos-head h3{font-family:var(--display);font-size:20px;margin:0}
+.resumen-productos-nota{margin:0}
+.resumen-productos{min-width:820px}
+.resumen-productos th:first-child,.resumen-productos td:first-child{text-align:left;white-space:normal}
+.resumen-productos .falta{color:var(--warn);font-weight:600}
 @media (max-width:700px){
   .tracking{min-width:0}
   .tracking thead{display:none}
@@ -36,6 +46,14 @@
   .tracking td:before{content:attr(data-label);display:block;margin-bottom:2px;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
   .tracking td.acciones{grid-column:1/-1;min-width:0}
   .tracking .acciones .row2{flex-wrap:wrap}
+  .resumen-productos{min-width:0}
+  .resumen-productos thead{display:none}
+  .resumen-productos tbody{display:flex;flex-direction:column;gap:8px;padding:8px}
+  .resumen-productos tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:8px;border:1px solid var(--line);border-radius:8px}
+  .resumen-productos td{display:block;border:0;padding:4px;text-align:left!important;white-space:normal}
+  .resumen-productos td:before{content:attr(data-label);display:block;margin-bottom:2px;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+  .resumen-productos td[data-label="Producto"]{grid-column:1/-1}
+  .resumen-productos td[data-label="Producto"]:before{display:none}
 }
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -273,7 +291,19 @@ body.ancho .wrap{max-width:1360px}
         </details>
       </div>
       <div class="box" id="faltan"></div>
+      <div class="box resumen-box">
+        <div class="resumen-productos-head">
+          <h3>Resumen por producto</h3>
+          <div class="seg" id="resumenOrden" role="group" aria-label="Ordenar productos">
+            <button type="button" data-orden="vendidas" aria-pressed="true">Más vendidas</button>
+            <button type="button" data-orden="encargos" aria-pressed="false">Más encargadas</button>
+          </div>
+        </div>
+        <p class="small resumen-productos-nota">Ordena por ventas o por encargos (pendientes + entregados). Los encargos entregados también cuentan como vendidas; las recibidas del proveedor son acumuladas. El buscador filtra solo el seguimiento detallado.</p>
+        <div class="tbl" id="resumenProductos"></div>
+      </div>
       <div class="tbl" id="seguimiento"></div>
+      <div id="seguimientoCancelados"></div>
       <p class="note">En los encargos, el estado indica si ya se entregaron al cliente; en los pedidos al proveedor, si ya se recibieron. Al recibir un pedido, sus unidades se suman al stock y al catálogo público.</p>
     </div>
   </section>
@@ -391,7 +421,7 @@ const $=id=>document.getElementById(id), esc=VS.esc, n=VS.n;
 const CFG_KEY='vs4eso.cfg', STOCK='data/stock.json', GEST='data/ventas.enc.json';
 const COSTES_DEF={masc:8,fem:8,nicho:8,micado:6.5};
 let cfg={}, stock=null, stockSha=null, G=null, gSha=null, gSalt=null;
-let conectado=false, ocupado=false, filtro='todos', tab='panel', importado=null;
+let conectado=false, ocupado=false, filtro='todos', tab='panel', importado=null, resumenOrden='vendidas';
 
 /* ========== utilidades ========== */
 const clon=o=>JSON.parse(JSON.stringify(o));
@@ -400,6 +430,7 @@ const eur0=v=>(Math.round(v*100)/100).toLocaleString('es-ES',{maximumFractionDig
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hoy=()=>VS.hoyISO();
 const fmtF=f=>VS.fecha(f);
+const fmtFDia=f=>{ if(!f) return ''; const d=new Date(f+'T12:00:00'); return Number.isNaN(d.getTime())?fmtF(f):fmtF(f)+' ('+d.toLocaleDateString('es-ES',{weekday:'long'})+')'; };
 function prod(ref){ return stock?.productos.find(p=>p.ref===ref); }
 function cat(id){ return stock?.categorias.find(c=>c.id===id); }
 function precio(ref){ const p=prod(ref); return p?Number(cat(p.cat)?.precio)||0:0; }
@@ -427,7 +458,7 @@ function calc(){
   if(!stock) return R;
   for(const p of stock.productos) R.porRef[p.ref]={comp:0,vend:0,ing:0,ben:0,stock:n(p.stock),encP:0,ajuste:0,pend:0};
   const r=ref=>R.porRef[ref]||(R.porRef[ref]={comp:0,vend:0,ing:0,ben:0,stock:0,encP:0,ajuste:0,pend:0});
-  for(const pd of (G?.pedidos||[])) for(const l of pd.lineas){
+  for(const pd of (G?.pedidos||[])) if(pd.estado!=='cancelado') for(const l of pd.lineas){
     const c=n(l.cant)*Number(l.coste||0); R.inv+=c;
     if(pd.estado==='recibido'){ r(l.ref).comp+=n(l.cant); R.invRec+=c; }
     else { r(l.ref).pend+=n(l.cant); R.pedU+=n(l.cant); R.pedCoste+=c; R.pedVal+=n(l.cant)*precio(l.ref); }
@@ -551,7 +582,7 @@ const COLORES_PED=['#2563c9','#8b3fb3','#0f8a6c','#c2570c','#c0266d','#5b6b17','
    Devuelve { porEnc: {idEncargo: {peds:[idPedido], falta}}, porPed: {idPedido: {color, n, clientes:{nombre:uds}}} } */
 function cobertura(){
   const porEnc={}, porPed={}; if(!G||!stock) return {porEnc,porPed};
-  const peds=G.pedidos.filter(pd=>pd.estado!=='recibido').sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||String(a.id).localeCompare(String(b.id)));
+  const peds=G.pedidos.filter(pd=>pd.estado==='pendiente').sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||String(a.id).localeCompare(String(b.id)));
   peds.forEach((pd,i)=>porPed[pd.id]={color:COLORES_PED[i%COLORES_PED.length],n:i+1,clientes:{}});
   const encs=G.encargos.filter(e=>e.estado==='pendiente').sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||String(a.id).localeCompare(String(b.id)));
   const fuentes={};
@@ -680,6 +711,10 @@ function pintarEnc(){
     : '<span class="small">No hay encargos pendientes. Para pedir stock suelto usa «＋ Nuevo pedido».</span>';
 }
 $('encQ').addEventListener('input',ev=>{ encQ=claveCli(ev.target.value); pintarSeguimiento(); });
+$('resumenOrden').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-orden]'); if(!b) return;
+  resumenOrden=b.dataset.orden==='encargos'?'encargos':'vendidas'; pintarResumenProductos();
+});
 function cardPed(pd){
   const off=ocupado; let u=0,c=0,v=0; for(const l of pd.lineas){ u+=n(l.cant); c+=n(l.cant)*Number(l.coste||0); v+=n(l.cant)*precio(l.ref); }
   const rec=pd.estado==='recibido', cb=!rec&&COB&&COB.porPed[pd.id];
@@ -699,26 +734,75 @@ function pintarPed(){
   if(!ok){ $('peds').innerHTML='<div class="empty">Conecta en Ajustes para ver los pedidos.</div>'; $('pedsRec').innerHTML=''; return; }
   COB=cobertura();
   const L=G.pedidos.slice().sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
-  const pend=L.filter(pd=>pd.estado!=='recibido'), rec=L.filter(pd=>pd.estado==='recibido');
+  const pend=L.filter(pd=>pd.estado==='pendiente'), rec=L.filter(pd=>pd.estado==='recibido');
   $('peds').innerHTML=pend.length?pend.map(cardPed).join(''):'<p class="small" style="margin:0">No hay pedidos por llegar.</p>';
   $('pedsRec').innerHTML=rec.length?'<details><summary>Recibidos ('+rec.length+')</summary><div class="cards" style="margin-top:8px">'+rec.map(cardPed).join('')+'</div></details>':'';
   alinearTablas();
 }
+function pintarResumenProductos(R){
+  const tabla=$('resumenProductos');
+  document.querySelectorAll('#resumenOrden [data-orden]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.orden===resumenOrden)));
+  if(!(conectado&&G&&stock)){ tabla.innerHTML='<p class="note" style="padding:10px">Conecta en Ajustes para ver el resumen por producto.</p>'; return; }
+  const porRef=new Map();
+  const fila=ref=>{
+    const key=String(ref||'');
+    if(!porRef.has(key)) porRef.set(key,{ref:key,producto:prod(key),vendidas:0,encargosPendientes:0,encargosEntregados:0,pedidosPendientes:0,pedidosRecibidos:0});
+    return porRef.get(key);
+  };
+  const sumar=(ref,campo,cant)=>{ fila(ref)[campo]+=n(cant); };
+  for(const p of stock.productos) fila(p.ref).producto=p;
+  for(const v of (G.ventas||[])) sumar(v.ref,'vendidas',v.cant);
+  for(const e of (G.encargos||[])){
+    if(e.estado==='pendiente') sumar(e.ref,'encargosPendientes',e.cant);
+    else if(e.estado==='entregado') sumar(e.ref,'encargosEntregados',e.cant);
+  }
+  for(const pd of (G.pedidos||[])){
+    const campo=pd.estado==='pendiente'?'pedidosPendientes':pd.estado==='recibido'?'pedidosRecibidos':null;
+    if(!campo) continue;
+    for(const l of (pd.lineas||[])) sumar(l.ref,campo,l.cant);
+  }
+  const calculos=R||calc();
+  const filas=[...porRef.values()].map(x=>{
+    const dato=calculos.porRef[x.ref]||{};
+    x.stock=n(x.producto?.stock);
+    x.falta=Math.max(0,n(dato.encP)-x.stock-n(dato.pend));
+    x.totalEncargos=x.encargosPendientes+x.encargosEntregados;
+    return x;
+  }).filter(x=>x.vendidas||x.encargosPendientes||x.encargosEntregados||x.pedidosPendientes||x.pedidosRecibidos||x.stock||x.falta);
+  const collator=new Intl.Collator('es',{sensitivity:'base'});
+  filas.sort((a,b)=>(resumenOrden==='encargos'
+    ?b.totalEncargos-a.totalEncargos||b.vendidas-a.vendidas
+    :b.vendidas-a.vendidas||b.totalEncargos-a.totalEncargos)
+    ||collator.compare(a.producto?.nombre||a.ref,b.producto?.nombre||b.ref)||a.ref.localeCompare(b.ref));
+  if(!filas.length){ tabla.innerHTML='<p class="small" style="padding:10px">Todavía no hay productos con ventas, encargos, pedidos o stock.</p>'; return; }
+  const celda=(valor,label,clase='')=>'<td class="num'+(clase?' '+clase:'')+'" data-label="'+label+'">'+n(valor)+'</td>';
+  tabla.innerHTML='<table class="resumen-productos"><thead><tr><th>Producto</th><th>Vendidas</th><th>Por entregar</th><th>Entregadas</th><th>Por recibir</th><th>Recibidas</th><th>Stock</th><th>Falta pedir</th></tr></thead><tbody>'
+    +filas.map(x=>'<tr><td class="l" data-label="Producto"><strong>'+esc(nom(x.ref))+'</strong></td>'
+      +celda(x.vendidas,'Vendidas')+celda(x.encargosPendientes,'Por entregar')+celda(x.encargosEntregados,'Entregadas')
+      +celda(x.pedidosPendientes,'Por recibir')+celda(x.pedidosRecibidos,'Recibidas')+celda(x.stock,'Stock')
+      +celda(x.falta,'Falta pedir',x.falta?'falta':'')+'</tr>').join('')
+    +'</tbody></table>';
+}
 function pintarSeguimiento(){
   const tabla=$('seguimiento');
+  const tablaCancelados=$('seguimientoCancelados');
   $('eProd').innerHTML=opcionesProd($('eProd').value);
   if(!(conectado&&G)){
     $('encRes').textContent='';
     $('faltan').innerHTML='<span class="small">Conecta en Ajustes para ver el seguimiento.</span>';
     tabla.innerHTML='<p class="note" style="padding:10px">Conecta en Ajustes para ver encargos y pedidos.</p>';
+    tablaCancelados.innerHTML='';
+    pintarResumenProductos();
     return;
   }
   COB=cobertura();
   const consulta=encQ;
   const pendientes=G.encargos.filter(e=>e.estado==='pendiente');
-  const pedidosPorRecibir=G.pedidos.filter(pd=>pd.estado!=='recibido');
+  const pedidosPorRecibir=G.pedidos.filter(pd=>pd.estado==='pendiente');
+  const pedidosAnulados=G.pedidos.filter(pd=>pd.estado==='cancelado');
   const entregados=G.encargos.filter(e=>e.estado==='entregado').length;
   const R=calc(), faltan=[];
+  pintarResumenProductos(R);
   for(const p of stock.productos){
     const x=R.porRef[p.ref], cant=Math.max(0,x.encP-n(p.stock)-x.pend);
     if(cant) faltan.push({ref:p.ref,cant});
@@ -731,7 +815,7 @@ function pintarSeguimiento(){
     ?'<strong>Falta pedir: '+totalFaltan+' unidad'+(totalFaltan===1?'':'es')+'</strong><span class="small">'+faltan.map(x=>esc(nom(x.ref))+' × '+x.cant).join(' · ')+'</span><button class="btn" id="pedirFalt" type="button"'+(ocupado?' disabled':'')+'>Preparar pedido con estas unidades</button>'
     :'<span class="small">'+(pedidosPorRecibir.length?'Los encargos están cubiertos por el stock y los pedidos por recibir.':'No hay unidades pendientes de pedir.')+'</span>';
 
-  const registros=[];
+  const registros=[], registrosAnulados=[];
   for(const e of G.encargos){
     const p=prod(e.ref), texto=claveCli([e.cliente,e.contacto,e.nota,e.ref,p?.nombre,p?.marca].join(' '));
     if(consulta&&!texto.includes(consulta)) continue;
@@ -750,11 +834,14 @@ function pintarSeguimiento(){
     }
     const texto=claveCli([pd.nombre,...lineas.map(l=>[l.ref,nom(l.ref)]),...Object.values(cubre).flatMap(Object.keys)].join(' '));
     if(consulta&&!texto.includes(consulta)) continue;
-    registros.push({tipo:'pedido',fecha:String(pd.fecha||''),id:String(pd.id),pedido:pd,lineas,cubre});
+    const registro={tipo:'pedido',fecha:String(pd.fecha||''),id:String(pd.id),pedido:pd,lineas,cubre};
+    (pd.estado==='cancelado'?registrosAnulados:registros).push(registro);
   }
-  registros.sort((a,b)=>b.fecha.localeCompare(a.fecha)||a.tipo.localeCompare(b.tipo)||a.id.localeCompare(b.id));
+  const ordenar=(a,b)=>b.fecha.localeCompare(a.fecha)||a.tipo.localeCompare(b.tipo)||a.id.localeCompare(b.id);
+  registros.sort(ordenar);
+  registrosAnulados.sort(ordenar);
 
-  const filas=registros.map(r=>{
+  const pintarFila=r=>{
     if(r.tipo==='encargo'){
       const e=r.encargo, p=prod(e.ref), cob=COB.porEnc[e.id], esPendiente=e.estado==='pendiente', esEntregado=e.estado==='entregado';
       const partes=(cob?.partes||[]).map(parte=>parte.id
@@ -762,7 +849,7 @@ function pintarSeguimiento(){
         :'<span class="badge on">Stock × '+parte.u+'</span>');
       if(cob?.falta) partes.push('<span class="badge off">Falta pedir × '+cob.falta+'</span>');
       const cobertura=esPendiente?(partes.join('')||'<span class="small">Sin cobertura</span>'):'<span class="small">—</span>';
-      const estado=esEntregado?'<span class="badge on">Entregado · '+fmtF(e.fechaEntrega)+'</span>'
+      const estado=esEntregado?'<span class="badge on">Entregado · '+fmtFDia(e.fechaEntrega)+'</span>'
         :esPendiente?'<span class="badge off">Pendiente de entrega</span>':'<span class="badge">Cancelado</span>';
       const cliente='<strong class="producto-linea">'+(String(e.cliente||'').trim()?esc(e.cliente):'Sin nombre')+'</strong>'
         +(e.contacto?'<span class="small producto-linea">'+esc(e.contacto)+'</span>':'')
@@ -771,22 +858,32 @@ function pintarSeguimiento(){
       const acciones=esPendiente
         ?'<div class="row2"><button class="mtg" aria-pressed="'+(e.pagado?'true':'false')+'" data-enc="pagado" data-id="'+esc(e.id)+'"'+(off?' disabled':'')+'>'+(e.pagado?'Pagado':'Sin pagar')+'</button><button class="btn" data-enc="entregar" data-id="'+esc(e.id)+'"'+(n(p?.stock)<n(e.cant)||off?' disabled':'')+'>Entregar</button><button class="x" title="Cancelar encargo" aria-label="Cancelar encargo" data-enc="cancelar" data-id="'+esc(e.id)+'" data-confirm="1"'+(off?' disabled':'')+'>×</button></div>'
         :'<button class="btn ghost" data-enc="reabrir" data-id="'+esc(e.id)+'" data-confirm="1"'+(off?' disabled':'')+'>Reabrir</button>';
-      return '<tr><td class="l" data-label="Fecha">'+fmtF(e.fecha)+'</td><td class="l tipo" data-label="Tipo">Encargo</td><td class="l" data-label="Producto">'+esc(nom(e.ref))+' × '+n(e.cant)+(e.nota?'<span class="small producto-linea">'+esc(e.nota)+'</span>':'')+'</td><td class="l" data-label="Cliente / pedido">'+cliente+'</td><td class="num" data-label="Unidades">'+n(e.cant)+'</td><td class="l cobertura" data-label="Cobertura">'+cobertura+'</td><td class="l estado" data-label="Entrega / recepción">'+estado+'</td><td class="l acciones" data-label="Acciones">'+acciones+'</td></tr>';
+      return '<tr><td class="l" data-label="Fecha">'+fmtFDia(e.fecha)+'</td><td class="l tipo" data-label="Tipo">Encargo</td><td class="l" data-label="Producto">'+esc(nom(e.ref))+' × '+n(e.cant)+(e.nota?'<span class="small producto-linea">'+esc(e.nota)+'</span>':'')+'</td><td class="l" data-label="Cliente / pedido">'+cliente+'</td><td class="num" data-label="Unidades">'+n(e.cant)+'</td><td class="l cobertura" data-label="Cobertura">'+cobertura+'</td><td class="l estado" data-label="Entrega / recepción">'+estado+'</td><td class="l acciones" data-label="Acciones">'+acciones+'</td></tr>';
     }
-    const pd=r.pedido, rec=pd.estado==='recibido', off=!conectado||ocupado;
+    const pd=r.pedido, rec=pd.estado==='recibido', anulado=pd.estado==='cancelado', off=!conectado||ocupado;
     const acciones=rec
       ?'<button class="btn ghost" data-ped="desrecibir" data-id="'+esc(pd.id)+'" data-confirm="1"'+(off?' disabled':'')+'>Deshacer recepción</button>'
+      :anulado?'<button class="btn ghost" data-ped="reactivar" data-id="'+esc(pd.id)+'"'+(off?' disabled':'')+'>Reactivar pedido</button>'
       :'<div class="row2"><button class="btn" data-ped="recibir" data-id="'+esc(pd.id)+'"'+(off?' disabled':'')+'>Marcar recibido</button><button class="btn ghost" data-ped="borrar" data-id="'+esc(pd.id)+'" data-confirm="Anular pedido"'+(off?' disabled':'')+'>Anular pedido</button></div>';
-    const estado=rec?'<span class="badge on">Recibido · '+fmtF(pd.fechaRecibido)+'</span>':'<span class="badge off">Por recibir</span>';
+    const estado=rec?'<span class="badge on">Recibido · '+fmtFDia(pd.fechaRecibido)+'</span>'
+      :anulado?'<span class="badge">Anulado</span>':'<span class="badge off">Por recibir</span>';
     const pedido='<strong>'+esc(pd.nombre||'Pedido')+'</strong>';
-    return r.lineas.map((linea,i)=>'<tr><td class="l" data-label="Fecha">'+fmtF(pd.fecha)+'</td><td class="l tipo" data-label="Tipo">Pedido proveedor</td>'
+    return r.lineas.map((linea,i)=>'<tr><td class="l" data-label="Fecha">'+fmtFDia(pd.fecha)+'</td><td class="l tipo" data-label="Tipo">Pedido proveedor</td>'
       +'<td class="l" data-label="Producto">'+esc(nom(linea.ref))+'</td><td class="l" data-label="Cliente / pedido">'+pedido+'</td>'
       +'<td class="num" data-label="Unidades">'+linea.cant+'</td><td class="l cobertura" data-label="Cobertura">'+(rec?'<span class="badge on">Disponible en stock</span>'
+        :anulado?'<span class="small">—</span>'
         :r.cubre[linea.ref]?esc(Object.entries(r.cubre[linea.ref]).map(([cliente,cant])=>cliente+' × '+cant).join(' · ')):'<span class="small">Para stock</span>')+'</td>'
       +'<td class="l estado" data-label="Entrega / recepción">'+estado+'</td><td class="l acciones" data-label="Acciones">'+(i===0?acciones:'<span class="small" aria-label="Acciones en la primera línea">—</span>')+'</td></tr>').join('');
-  }).join('');
-  tabla.innerHTML='<table class="tracking"><thead><tr><th class="l">Fecha</th><th class="l">Tipo</th><th class="l">Producto</th><th class="l">Cliente / pedido</th><th class="num">Uds</th><th class="l">Cobertura</th><th class="l">Entrega / recepción</th><th class="l">Acciones</th></tr></thead><tbody>'
-    +(filas||'<tr><td class="l" colspan="8">No hay registros que coincidan con la búsqueda.</td></tr>')+'</tbody></table>';
+  };
+  const tablaHtml=filas=>'<table class="tracking"><thead><tr><th class="l">Fecha</th><th class="l">Tipo</th><th class="l">Producto</th><th class="l">Cliente / pedido</th><th class="num">Uds</th><th class="l">Cobertura</th><th class="l">Entrega / recepción</th><th class="l">Acciones</th></tr></thead><tbody>'+filas+'</tbody></table>';
+  const filas=registros.map(pintarFila).join('');
+  tabla.innerHTML=tablaHtml(filas||'<tr><td class="l" colspan="8">No hay registros que coincidan con la búsqueda.</td></tr>');
+  if(pedidosAnulados.length){
+    const antes=tablaCancelados.querySelector('details')?.open;
+    const filasAnuladas=registrosAnulados.map(pintarFila).join('');
+    const etiqueta=pedidosAnulados.length+' pedido'+(pedidosAnulados.length===1?'':'s')+' anulado'+(pedidosAnulados.length===1?'':'s');
+    tablaCancelados.innerHTML='<details class="tracking-archivados"'+(antes?' open':'')+'><summary>'+etiqueta+'</summary><div class="tbl">'+tablaHtml(filasAnuladas||'<tr><td class="l" colspan="8">No hay pedidos anulados que coincidan con la búsqueda.</td></tr>')+'</div></details>';
+  } else tablaCancelados.innerHTML='';
 }
 function pintarVen(){
   if(!(conectado&&G)){ $('tVen').innerHTML='<p class="note" style="padding:12px">Conecta en Ajustes para ver las ventas.</p>'; return; }
@@ -936,7 +1033,8 @@ document.addEventListener('click',async ev=>{
     if(k==='desrecibir') await guardar('Recepción deshecha: '+(pd0.nombre||''),(s,g)=>{ const pd=g.pedidos.find(x=>x.id===id);
       for(const l of pd.lineas){ const p=pS(s,l.ref); if(n(p.stock)<n(l.cant)) fallo('No se puede deshacer: ya se vendieron unidades de '+p.nombre); }
       for(const l of pd.lineas){ const p=pS(s,l.ref); p.stock=n(p.stock)-n(l.cant); } pd.estado='pendiente'; delete pd.fechaRecibido; return true; });
-    if(k==='borrar') await guardar('Pedido anulado: '+(pd0.nombre||''),(s,g)=>{ const pd=g.pedidos.find(x=>x.id===id); if(pd&&pd.estado==='recibido') fallo('Primero deshaz la recepción'); g.pedidos=g.pedidos.filter(x=>x.id!==id); return false; });
+    if(k==='borrar') await guardar('Pedido anulado: '+(pd0.nombre||''),(s,g)=>{ const pd=g.pedidos.find(x=>x.id===id); if(!pd||pd.estado!=='pendiente') fallo('Solo se pueden anular pedidos pendientes'); pd.estado='cancelado'; return false; });
+    if(k==='reactivar') await guardar('Pedido reactivado: '+(pd0.nombre||''),(s,g)=>{ const pd=g.pedidos.find(x=>x.id===id); if(!pd||pd.estado!=='cancelado') fallo('El pedido ya no está anulado'); pd.estado='pendiente'; return false; });
     return; }
   if(b.dataset.ven==='anular'){ const v0=G.ventas.find(x=>x.id===id); if(!v0) return;
     await guardar('Venta anulada: '+nom(v0.ref)+' × '+v0.cant,(s,g)=>{ const v=g.ventas.find(x=>x.id===id); if(!v) return false; g.ventas=g.ventas.filter(x=>x.id!==id);

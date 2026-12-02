@@ -55,11 +55,16 @@ Es HTML estático, sin servidor ni IA: funciona en GitHub Pages y se mantiene so
   *Stock − / +* solo para corregir recuentos, *Muestra*.
 - **Encargos y pedidos**: una tabla única de seguimiento, con una fila por encargo y por producto de cada pedido
   al proveedor. Muestra cliente o nombre del pedido, unidades, cobertura, y el estado correspondiente: *Pendiente de
-  entrega* / *Entregado* para encargos; *Por recibir* / *Recibido* para pedidos al proveedor. Los pedidos por llegar
-  indican qué encargos cubre. Desde la fila se puede marcar recibido, entregar, cambiar el pago, cancelar o reabrir;
-  anular un pedido proveedor requiere confirmación. El buscador filtra por cliente, producto, nota o pedido. Los
-  formularios *Nuevo encargo* y *Nuevo pedido al proveedor* se despliegan desde la misma vista. *Pedir lo que falta*
-  prepara un pedido con las unidades que aún no cubren ni el stock ni pedidos por recibir.
+  entrega* / *Entregado* para encargos; *Por recibir* / *Recibido* / *Anulado* para pedidos al proveedor. Los pedidos
+  por llegar indican qué encargos cubre. Desde la fila se puede marcar recibido, entregar, cambiar el pago, cancelar o
+  reabrir;
+  anular un pedido proveedor requiere confirmación. Los pedidos anulados quedan en una sección plegable inferior y
+  se pueden reactivar. La tabla muestra el día de la semana junto a las fechas de pedido y entrega/recepción. El
+  buscador filtra por cliente, producto, nota o pedido. Los formularios *Nuevo encargo* y
+  *Nuevo pedido al proveedor* se despliegan desde la misma vista. *Pedir lo que falta* prepara un pedido con las
+  unidades que aún no cubren ni el stock ni pedidos por recibir. El resumen por producto agrupa ventas, encargos
+  pendientes/entregados, pedidos al proveedor pendientes/recibidos, stock y unidades por pedir; permite ordenar por
+  ventas o encargos.
 - **Ventas**: lista con importe y beneficio; *Anular* devuelve las unidades al stock.
 - **Ajustes**: conexión, costes por unidad, exportar / importar copia y actividad reciente.
 

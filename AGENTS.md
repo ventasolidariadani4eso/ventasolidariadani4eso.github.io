@@ -53,7 +53,7 @@ Contenido descifrado de `ventas.enc.json` (gestión v2):
 ```js
 { v: 2,
   costes:   { masc: 8, fem: 8, nicho: 8, micado: 6.5 },
-  pedidos:  [{ id, nombre, fecha, estado: 'pendiente'|'recibido', fechaRecibido?, lineas: [{ ref, cant, coste }] }],
+  pedidos:  [{ id, nombre, fecha, estado: 'pendiente'|'recibido'|'cancelado', fechaRecibido?, lineas: [{ ref, cant, coste }] }],
   ventas:   [{ id, fecha, ref, cant, precio, coste, origen: 'stock'|'encargo', encargo?, cliente, nota }],
   encargos: [{ id, fecha, ref, cant, cliente, contacto, nota, pagado, estado: 'pendiente'|'entregado'|'cancelado', fechaEntrega?, venta? }],
   ajustes:  { [ref]: enteroAcumulado },   // correcciones manuales de stock
@@ -88,8 +88,14 @@ Precio y coste se guardan en cada venta.
 - **Seguimiento unificado** (`#seguimiento`, lo pinta `pintarSeguimiento()`): una tabla con una fila por encargo y
   una fila por producto de cada pedido al proveedor. Columnas: fecha, tipo, producto, cliente/pedido, unidades,
   cobertura, entrega/recepción y acciones. En encargos, el estado distingue *Pendiente de entrega*, *Entregado*
-  (con fecha) y *Cancelado*; en pedidos de proveedor, *Por recibir* y *Recibido* (con fecha). El estado de entrega
-  al cliente no se confunde con la recepción del proveedor. La búsqueda `#encQ` filtra ambos tipos de fila.
+  (con fecha) y *Cancelado*; en pedidos de proveedor, *Por recibir*, *Recibido* (con fecha) y *Anulado*. Los pedidos
+  anulados se conservan en `G.pedidos`, fuera del cálculo de stock/costes, en la sección plegable inferior
+  `#seguimientoCancelados`; se pueden reactivar desde allí. El estado de entrega al cliente no se confunde con la
+  recepción del proveedor. Las fechas de pedido y entrega/recepción muestran también el día de la semana. La
+  búsqueda `#encQ` filtra ambos tipos de fila.
+  El resumen `#resumenProductos` agrupa por referencia ventas, encargos pendientes/entregados, pedidos al proveedor
+  pendientes/recibidos, stock actual y unidades aún por pedir. El ranking se alterna entre más vendidas (ventas
+  acumuladas) y más encargadas (pendientes + entregadas); un encargo entregado también figura como venta.
   `cobertura()` reparte por producto las unidades entre encargos pendientes, por antigüedad: primero stock y luego
   cada pedido aún no recibido, del más antiguo al más nuevo. En las filas de encargos muestra si la cobertura viene
   de stock, de un pedido proveedor o si faltan unidades; en las líneas de proveedor indica los encargos que cubre.
@@ -97,9 +103,10 @@ Precio y coste se guardan en cada venta.
   **Pedir lo que falta** (`#pedirFalt`) precompleta el formulario.
 - Los formularios *Nuevo encargo* (`<details id="dEnc">`) y *Nuevo pedido al proveedor* (`<details id="dPed">`)
   están en la misma vista. Los pedidos por recibir ofrecen *Marcar recibido* y *Anular pedido* (doble pulsación);
-  los recibidos permiten *Deshacer recepción*. Los encargos pendientes permiten marcar el pago, *Entregar* o
-  cancelar; los entregados/cancelados permiten *Reabrir*. Al abrir *Encargos y pedidos*, `setTab('enc')` añade
-  `body.ancho` (la columna central pasa de 940 a 1360 px).
+  los recibidos permiten *Deshacer recepción*. Los pedidos anulados se archivan plegados y permiten *Reactivar
+  pedido*. Los encargos pendientes permiten marcar el pago, *Entregar* o cancelar; los entregados/cancelados
+  permiten *Reabrir*. Al abrir *Encargos y pedidos*, `setTab('enc')` añade `body.ancho` (la columna central pasa de
+  940 a 1360 px).
 - **Guardado**: `guardar(desc, fn)` → `fn(stockCopia, gestionCopia)` modifica copias y devuelve `true` si tocó el stock;
   se escribe `stock.json` (si procede) y luego `ventas.enc.json`; ante 409/422 recarga y reintenta una vez. Errores
   visibles con *toast* (401/403 → «este dispositivo no tiene permiso… QR nuevo»). Validaciones con `fallo('mensaje')`.
@@ -129,10 +136,10 @@ Precio y coste se guardan en cada venta.
    `cd "$HOME\Documents\venta-solidaria-4eso"; git pull --rebase origin main; git add <archivos>; git commit -m "…"; git push`
    Pages tarda 1–2 min. Comprobar en la web con recarga forzada.
 
-## Estado a 14/11/2026
+## Estado a 02/12/2026
 
-- Pedido inicial (23 uds, 167,50 €) recibido. Segundo pedido (19 uds, 134 €) **pendiente de recibir**: al llegar,
-  *Encargos y pedidos → Marcar recibido*. Confirmar si 137 Sauvage Elixir y 246 My Way traen muestra.
+- Pedido inicial (23 uds, 167,50 €) recibido. Segundo pedido, ajustado según el remito final a 25 uds/182 €, recibido
+  el viernes 27/11/2026. Confirmar si 137 Sauvage Elixir y 246 My Way traen muestra.
 - 8 unidades vendidas antes de la app (108 €), cargadas desde `privado/gestion-inicial-2026-11-13.json`.
 - Token nuevo de la organización en uso; los tokens antiguos deben borrarse. El móvil del alumno debe tener el QR
   generado con el token nuevo.
