@@ -53,22 +53,13 @@ Es HTML estático, sin servidor ni IA: funciona en GitHub Pages y se mantiene so
   y beneficio previsto; tablas por categoría y por producto (avisa con ≠ si el stock no cuadra).
 - **Stock**: *Vender 1* (descuenta y apunta la venta), *Encargo* (abre el formulario de encargo con el producto),
   *Stock − / +* solo para corregir recuentos, *Muestra*.
-- **Encargos y pedidos** (una sola pestaña, en paralelo: encargos a la izquierda y pedidos al proveedor a la derecha;
-  en el móvil, uno debajo de otro):
-  - *Encargos*, con dos vistas:
-    - **Por producto** (por defecto): una fila por producto y, en la misma línea, cada encargo como una etiqueta con
-      el nombre del cliente: verde ● si sale del stock, del **color del pedido** con ✓ si llega en ese pedido (el
-      mismo color que su tarjeta a la derecha) y naranja discontinua si falta pedirlo. Pulsando un nombre se abre
-      su ficha con *Pagado/Sin pagar*, *Entregar*, ✕ (cancelar) y «Ver su pedido completo».
-    - **Por cliente**: tarjetas agrupadas por cliente con sus unidades, total y lo que debe, y *Entregar todo* para
-      entregar el pedido completo de un cliente de una vez (solo si hay stock para todo).
-    Buscador por cliente, producto o nota. *Nuevo encargo* está arriba (desplegado en ordenador, plegado en el móvil) (cliente, contacto, nota y si está
-    pagado). *Reabrir* en «Entregados y cancelados».
-  - *Pedidos al proveedor*: arriba los pedidos por llegar y debajo la tabla **Cobertura de los encargos**, alineada
-    fila a fila con la tabla de encargos (en ordenador cada colonia queda a la misma altura en las dos columnas) (encargado · stock · llega · falta, por producto) y botón
-    *Pedir lo que falta*, que prepara el pedido con esas unidades. *Nuevo pedido* plegado para pedir stock suelto.
-    Cada pedido por llegar tiene su color y dice qué encargos cubre; se puede *Anular pedido* si se apuntó por error
-    (pide confirmación). *Marcar recibido* suma las unidades al stock y a la web pública; los recibidos quedan plegados.
+- **Encargos y pedidos**: una tabla única de seguimiento, con una fila por encargo y por producto de cada pedido
+  al proveedor. Muestra cliente o nombre del pedido, unidades, cobertura, y el estado correspondiente: *Pendiente de
+  entrega* / *Entregado* para encargos; *Por recibir* / *Recibido* para pedidos al proveedor. Los pedidos por llegar
+  indican qué encargos cubre. Desde la fila se puede marcar recibido, entregar, cambiar el pago, cancelar o reabrir;
+  anular un pedido proveedor requiere confirmación. El buscador filtra por cliente, producto, nota o pedido. Los
+  formularios *Nuevo encargo* y *Nuevo pedido al proveedor* se despliegan desde la misma vista. *Pedir lo que falta*
+  prepara un pedido con las unidades que aún no cubren ni el stock ni pedidos por recibir.
 - **Ventas**: lista con importe y beneficio; *Anular* devuelve las unidades al stock.
 - **Ajustes**: conexión, costes por unidad, exportar / importar copia y actividad reciente.
 

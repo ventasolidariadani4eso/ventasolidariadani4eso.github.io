@@ -85,58 +85,21 @@ Precio y coste se guardan en cada venta.
   No pide contraseña. Lo pinta `pintarVend()`.
 - **Pestañas**: Panel · Stock · **Encargos y pedidos** · Ventas · Ajustes. Desde el 19/11/2026 ya **no existe la pestaña
   Pedidos**: está fusionada con Encargos en `#v-enc` para decidir los pedidos al proveedor viendo los encargos.
-  Al abrir esa pestaña, `setTab('enc')` añade `body.ancho` (la columna central pasa de 940 a 1360 px).
-- **Vista «Encargos y pedidos»** (`#v-enc`, rejilla `.encped`): dos columnas desde 1000 px (encargos ≈ 2/3 a la
-  izquierda, `aside.colPed` ≈ 1/3 a la derecha); en pantallas estrechas, una debajo de otra (primero encargos).
-  - Columna derecha **Pedidos al proveedor**, de arriba abajo: *Nuevo pedido* (plegado), pedidos por llegar (`#peds`),
-    tabla de cobertura (`#faltan`), recibidos plegados (`#pedsRec`) y nota.
-  - **Alineación horizontal** (`alinearTablas()` → `alinearAhora()`): con dos columnas (≥ 1000 px), vista *Por producto*
-    y sin búsqueda, iguala la altura de cada fila de producto en la tabla de encargos (`#encPend .encT`) y en la de
-    cobertura (`#faltan .cob`), emparejadas por `data-ref`; añade filas de relleno `tr.alfill` frente a la ficha abierta
-    (`tr.edet`) y pone `margin-top` a la tabla que empieza más arriba para que las cabeceras coincidan. Se recalcula al
-    pintar, al cambiar de pestaña, al redimensionar y al abrir o cerrar cualquier `<details>` de la vista. En móvil no
-    se aplica. Ambas tablas usan el mismo orden (primero lo que falta, luego por ref).
-    - `#faltan` = tabla **Cobertura de los encargos**: por cada producto con encargos pendientes, *Enc.* (uds encargadas),
-      *Stock*, *Llega* (en pedidos sin recibir) y *Falta* = `encP − stock − pend` (✓ si está cubierto). Botón
-      **Pedir lo que falta (N uds)** (`#pedirFalt`): rellena el formulario de pedido con esas líneas y lo abre.
-    - Formulario *Nuevo pedido* plegado en `<details id="dPed">` (se pliega tras guardar). IDs de siempre
-      (`fPed`, `pNom`, `pFec`, `pLineas`, `pAdd`, `pTot`).
-    - `#peds` (`pintarPed()`, `cardPed()`): primero los pedidos **por llegar** (*Marcar recibido*, *Eliminar*);
-      los recibidos plegados en «Recibidos (N)» con *Deshacer recepción*.
-  - **Colores pedido ↔ encargo** (`cobertura()`, `chipPed()`, variable `COB`): cada pedido por llegar recibe un color
-    (`COLORES_PED`, por orden de fecha) y su tarjeta lleva borde y ✓ de ese color y la línea «Cubre encargos de:
-    clientes (uds)». `cobertura()` reparte por producto las unidades entre los encargos pendientes, del más antiguo al
-    más reciente: primero el stock y luego cada pedido por llegar, del más antiguo al más nuevo. Cada encargo que
-    recibe unidades de un pedido muestra un ✓ con el nombre y color de ese pedido (puede tener varios); lo que no
-    cubren ni el stock ni los pedidos aparece como «falta N». Es solo visual: no se guarda nada en los datos.
-- **Columna de encargos** (`pintarEnc()`, `filaEnc()`): mismo contenedor y estilo que la de pedidos (`.colEnc`, fondo
-  `--chip`, caja blanca, tabla `.cob`). Selector **Por producto / Por cliente** (`data-emodo`, variable `encModo`,
-  recordado en `localStorage['vs4eso.encModo']`; por defecto *Por producto*).
-  - **Por producto** (`pintarEncProd()`, `chipEnc()`): tabla `.encT` con una fila por producto con encargos
-    pendientes (mismo orden que la tabla de cobertura: primero lo que falta). Columnas: *Producto* (ref, nombre y
-    «N encargadas · stock · llegan»), *Encargos* y *Falta*. En *Encargos* cada encargo es una etiqueta con el cliente
-    y las unidades, según de dónde salen (reparto de `cobertura()`, que guarda `partes:[{id|null,u}]`):
-    verde con ● = stock; relleno del color del pedido con ✓ = llega en ese pedido; discontinua naranja = falta pedir.
-    «€» = pagado. Un encargo repartido entre varias fuentes sale en varias etiquetas. Encima, leyenda con los colores.
-    Al pulsar una etiqueta (`data-encsel`, variable `encSel`) se abre debajo de esa fila una ficha con *Pagado*,
-    *Entregar*, ✕ y «Ver su pedido completo» (`data-ecli`: pasa a *Por cliente* filtrando por ese cliente).
-  - **Por cliente**: las tarjetas por cliente descritas a continuación (con *Entregar todo*), en cuadrícula
-    `#encPend.porCli`.
-  - Formulario *Nuevo encargo* en `<details id="dEnc">`: **desplegado de inicio en ordenador** (≥ 1000 px, ocupa el
-    hueco frente a los pedidos por llegar) y plegado en móvil; se abre también al venir del botón *Encargo* de Stock.
-  - Buscador `#encQ` (cliente, contacto, nota, ref, nombre, marca). Si coincide algún encargo de un cliente, se muestra
-    **el pedido completo** de ese cliente. Al lado, resumen: clientes · uds · € · sin cobrar.
-  - Pendientes **agrupados por cliente** con `claveCli()` (sin distinguir mayúsculas, tildes ni espacios: «María» =
-    «maria »). Los encargos sin nombre van juntos al final («Sin nombre»). Grupos ordenados por su encargo más antiguo.
-  - Cada grupo es una **tarjeta compacta** en cuadrícula CSS (`#encPend`, `repeat(auto-fill,minmax(270px,1fr))`:
-    3 por fila en ordenador, 2 en tablet, 1 en móvil). Cabecera: nombre, contactos, uds · €, insignia
-    *Pagado* / *Debe X €* / *Debe X € de Y €*. Cada línea: ref, producto, × cant, importe; debajo fecha (dd/mm), nota,
-    «falta N» y botones *Sin pagar/Pagado*, *Entregar*, ✕ (cancelar, doble pulsación).
-  - **Entregar todo** (cabecera, solo si el cliente tiene más de un encargo; `data-encg="entregar"`, `data-ids`):
-    doble pulsación; entrega en un único `guardar()` todos los pendientes del cliente (una venta por línea, descuenta
-    stock, marca pagado). Se deshabilita si el stock no alcanza para todo (suma por `ref`); nunca entrega a medias.
-    El log/aviso usa el prefijo `Encargo entregado: ` para que `avisarSiToca()` lo notifique.
-  - Historial (entregados y cancelados) en lista compacta con *Reabrir*.
+- **Seguimiento unificado** (`#seguimiento`, lo pinta `pintarSeguimiento()`): una tabla con una fila por encargo y
+  una fila por producto de cada pedido al proveedor. Columnas: fecha, tipo, producto, cliente/pedido, unidades,
+  cobertura, entrega/recepción y acciones. En encargos, el estado distingue *Pendiente de entrega*, *Entregado*
+  (con fecha) y *Cancelado*; en pedidos de proveedor, *Por recibir* y *Recibido* (con fecha). El estado de entrega
+  al cliente no se confunde con la recepción del proveedor. La búsqueda `#encQ` filtra ambos tipos de fila.
+  `cobertura()` reparte por producto las unidades entre encargos pendientes, por antigüedad: primero stock y luego
+  cada pedido aún no recibido, del más antiguo al más nuevo. En las filas de encargos muestra si la cobertura viene
+  de stock, de un pedido proveedor o si faltan unidades; en las líneas de proveedor indica los encargos que cubre.
+  Es un cálculo visual, no se guarda en los datos. El resumen `#faltan` informa las unidades por pedir;
+  **Pedir lo que falta** (`#pedirFalt`) precompleta el formulario.
+- Los formularios *Nuevo encargo* (`<details id="dEnc">`) y *Nuevo pedido al proveedor* (`<details id="dPed">`)
+  están en la misma vista. Los pedidos por recibir ofrecen *Marcar recibido* y *Anular pedido* (doble pulsación);
+  los recibidos permiten *Deshacer recepción*. Los encargos pendientes permiten marcar el pago, *Entregar* o
+  cancelar; los entregados/cancelados permiten *Reabrir*. Al abrir *Encargos y pedidos*, `setTab('enc')` añade
+  `body.ancho` (la columna central pasa de 940 a 1360 px).
 - **Guardado**: `guardar(desc, fn)` → `fn(stockCopia, gestionCopia)` modifica copias y devuelve `true` si tocó el stock;
   se escribe `stock.json` (si procede) y luego `ventas.enc.json`; ante 409/422 recarga y reintenta una vez. Errores
   visibles con *toast* (401/403 → «este dispositivo no tiene permiso… QR nuevo»). Validaciones con `fallo('mensaje')`.
@@ -175,7 +138,8 @@ Precio y coste se guardan en cada venta.
   generado con el token nuevo.
 - Avisos ntfy activos y probados.
 - Cambios de interfaz 14–19/11/2026: modo vendedor con «Vendido hoy» siempre visible y *Anular*; Encargos agrupados
-  por cliente en tarjetas compactas (3 por fila), buscador y *Entregar todo*; Encargos y Pedidos fusionados en una
-  sola pestaña a dos columnas con tabla de cobertura (ver «Cómo funciona `admin.html`»).
+  por cliente en tarjetas compactas, buscador y *Entregar todo*; Encargos y Pedidos fusionados en una pestaña.
+  El 02/12/2026 se unificó su seguimiento en una tabla con estado de entrega al cliente y recepción del proveedor
+  (ver «Cómo funciona `admin.html`»).
 - Pendiente/ideas: renovar el token antes de que caduque; exportar copia de seguridad semanal; al terminar la venta,
   exportar copia final y desactivar Pages o archivar el repo.
