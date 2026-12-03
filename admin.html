@@ -38,29 +38,30 @@
 .resumen-grupo h4{font-size:16px;margin:0;padding:4px 10px}
 .resumen-subgrupo+.resumen-subgrupo{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
 .resumen-subgrupo h5{font-size:14px;margin:0;padding:4px 10px;color:var(--muted)}
-.resumen-productos{min-width:860px;table-layout:fixed}
-.resumen-productos .rp-producto{width:20%}
-.resumen-productos .rp-stock{width:8%}
-.resumen-productos .rp-vendidas{width:9%}
-.resumen-productos .rp-por-entregar{width:25%}
-.resumen-productos .rp-entregadas{width:25%}
-.resumen-productos .rp-falta{width:13%}
-.resumen-productos th:first-child,.resumen-productos td:first-child{text-align:left;white-space:normal}
-.resumen-productos th:not(:first-child),.resumen-productos td:not(:first-child){text-align:center}
-.resumen-productos .falta{color:var(--warn);font-weight:600}
-.resumen-productos .rp-clientes-pendientes,.resumen-productos .rp-entregas-datos{display:block;color:var(--fg);font-size:11px;font-weight:400;line-height:1.3;text-align:center;white-space:normal;overflow-wrap:anywhere;margin-top:3px}
-.resumen-productos .rp-cliente-entrega{display:block;width:100%;margin-top:3px;padding:3px;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;font-size:inherit;font-weight:400;line-height:1.3;text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer;text-decoration:underline;text-decoration-style:dotted}
+.resumen-productos{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.resumen-producto{min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.resumen-producto.destacado{background-color:var(--chip)}
+.rp-producto-titulo{display:flex;align-items:baseline;gap:7px;margin:0 0 8px;font-size:15px;line-height:1.25;text-align:left}
+.rp-producto-ref{color:var(--accent);font-weight:700}
+.rp-metricas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0}
+.rp-metrica{grid-column:span 2;min-width:0;padding:7px 5px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:center}
+.rp-metrica dt{margin:0 0 3px;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.04em;line-height:1.2;text-transform:uppercase}
+.rp-metrica dd{margin:0;font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.rp-metrica-ancha{grid-column:span 3}
+.rp-metrica-pendiente,.rp-metrica-falta{background-color:var(--chip)}
+.rp-metrica-falta.activa{color:var(--warn)}
+.rp-clientes-pendientes,.rp-entregas-datos{display:flex;flex-direction:column;gap:2px;margin-top:4px;color:var(--fg);font-size:11px;font-weight:400;line-height:1.3;text-align:center}
+.rp-cliente-entrega{display:block;width:100%;min-height:36px;padding:4px;border:0;border-radius:5px;background:transparent;color:inherit;font:inherit;font-size:inherit;font-weight:500;line-height:1.3;text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px}
 .resumen-productos .rp-cliente-entrega:hover:not(:disabled){background:var(--surface)}
-.resumen-productos .rp-cliente-entrega:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
-.resumen-productos .rp-cliente-entrega:disabled{cursor:not-allowed;opacity:.65;text-decoration:none}
-.resumen-productos .rp-cliente-fecha{display:block;color:var(--muted);font-size:10px;font-weight:400}
-.resumen-productos .rp-entrega-registro{display:block;margin-top:3px}
-.resumen-productos tr.destacado td{background-color:var(--chip)}
-.resumen-productos tr td.aviso-pendiente{color:var(--warn);font-weight:700;background-color:var(--chip)}
+.rp-cliente-entrega:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.rp-cliente-entrega:disabled{cursor:not-allowed;opacity:.65;text-decoration:none}
+.rp-cliente-fecha{display:block;color:var(--muted);font-size:10px;font-weight:400}
+.rp-entrega-registro{display:block}
 @supports (background-color:color-mix(in srgb,var(--ok) 20%,var(--surface))){
-  .resumen-productos tr.destacado td{background-color:color-mix(in srgb,var(--ok) var(--ventas-intensidad),var(--surface))}
-  .resumen-productos tr td.aviso-pendiente{background-color:color-mix(in srgb,var(--warn) 14%,var(--surface))}
+  .resumen-producto.destacado{background-color:color-mix(in srgb,var(--ok) var(--ventas-intensidad),var(--surface))}
+  .rp-metrica-pendiente,.rp-metrica-falta.activa{background-color:color-mix(in srgb,var(--warn) 14%,var(--surface))}
 }
+@media (min-width:1100px){.resumen-productos{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:700px){
   .tracking{min-width:0}
   .tracking thead{display:none}
@@ -70,15 +71,11 @@
   .tracking td:before{content:attr(data-label);display:block;margin-bottom:2px;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
   .tracking td.acciones{grid-column:1/-1;min-width:0}
   .tracking .acciones .row2{flex-wrap:wrap}
-  .resumen-productos{min-width:0;table-layout:auto}
-  .resumen-productos col{width:auto!important}
-  .resumen-productos thead{display:none}
-  .resumen-productos tbody{display:flex;flex-direction:column;gap:8px;padding:8px}
-  .resumen-productos tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:8px;border:1px solid var(--line);border-radius:8px}
-  .resumen-productos td{display:block;border:0;padding:4px;text-align:center!important;white-space:normal}
-  .resumen-productos td:before{content:attr(data-label);display:block;margin-bottom:2px;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
-  .resumen-productos td[data-label="Producto"]{grid-column:1/-1;text-align:left!important}
-  .resumen-productos td[data-label="Producto"]:before{display:none}
+  .resumen-productos{grid-template-columns:minmax(0,1fr)}
+  .rp-metricas{gap:4px}
+  .rp-metrica{padding:7px 3px}
+  .rp-metrica dt{font-size:9px}
+  .rp-metrica dd{font-size:14px}
 }
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -320,8 +317,8 @@ body.ancho .wrap{max-width:1360px}
         <div class="resumen-productos-head">
           <h3>Seguimiento por producto</h3>
         </div>
-        <p class="small resumen-productos-nota">Ordenado por número de referencia, de menor a mayor. El verde gana intensidad según las ventas de cada categoría; el naranja destaca encargos por entregar, pedidos por recibir y unidades que faltan. Abre el detalle para gestionar cada producto.</p>
-        <div class="tbl" id="resumenProductos"></div>
+        <p class="small resumen-productos-nota">Fichas por producto, agrupadas por categoría y ordenadas por referencia. Pulsa un cliente en «Por entregar» para marcar su encargo como entregado; el verde destaca ventas y el naranja, pendientes.</p>
+        <div id="resumenProductos"></div>
       </div>
       <div id="seguimientoCancelados"></div>
       <p class="note">En los encargos, el estado indica si ya se entregaron al cliente; en los pedidos al proveedor, si ya se recibieron. Al recibir un pedido, sus unidades se suman al stock y al catálogo público.</p>
@@ -807,13 +804,12 @@ function pintarResumenProductos(R,referenciasConRegistros){
   });
   const visibles=encQ?filas.filter(x=>claveCli([x.ref,x.producto?.nombre,x.producto?.marca].join(' ')).includes(encQ)||referenciasConRegistros.has(x.ref)):filas;
   if(!visibles.length){ tabla.innerHTML='<p class="small" style="padding:10px">'+(encQ?'No hay productos o registros que coincidan con la búsqueda.':'Todavía no hay productos con ventas, encargos, pedidos o stock.')+'</p>'; return; }
-  const celda=(valor,label,clase='')=>'<td class="num'+(clase?' '+clase:'')+'" data-label="'+label+'">'+n(valor)+'</td>';
+  const metrica=(label,valor,clase='')=>'<div class="rp-metrica'+(clase?' '+clase:'')+'"><dt>'+label+'</dt><dd>'+valor+'</dd></div>';
   const tablaProductos=productos=>{
     const maxVendidas=Math.max(0,...productos.map(x=>x.vendidas));
-    return '<table class="resumen-productos"><colgroup><col class="rp-producto"><col class="rp-stock"><col class="rp-vendidas"><col class="rp-por-entregar"><col class="rp-entregadas"><col class="rp-falta"></colgroup><thead><tr><th>Producto</th><th>Stock</th><th>Vendidas</th><th>Por entregar</th><th>Entregadas</th><th>Falta pedir</th></tr></thead><tbody>'
+    return '<div class="resumen-productos">'
     +productos.map(x=>{
       const intensidad=maxVendidas?Math.round(x.vendidas/maxVendidas*24):0;
-      const resaltado=x.vendidas?' class="destacado" style="--ventas-intensidad:'+intensidad+'%"':'';
       const clientesPendientes=[...x.clientesPendientes]
         .sort(([,a],[,b])=>a.fecha.localeCompare(b.fecha)||a.cliente.localeCompare(b.cliente,'es'))
         .map(([,encargo])=>{
@@ -824,18 +820,14 @@ function pintarResumenProductos(R,referenciasConRegistros){
       const clientesEntregados=[...x.clientesEntregados]
         .sort(([,a],[,b])=>b.fecha.localeCompare(a.fecha)||a.cliente.localeCompare(b.cliente,'es'))
         .map(([,entrega])=>'<span class="rp-entrega-registro"><strong>'+esc(entrega.cliente||'Sin nombre')+' ×'+n(entrega.cant)+'</strong><span class="rp-cliente-fecha">Entregado: '+esc(entrega.fecha?fmtF(entrega.fecha):'Sin fecha')+'</span></span>').join('');
-      const porEntregar=x.encargosPendientes
-        ?'<td class="num aviso-pendiente" data-label="Por entregar"><strong>'+n(x.encargosPendientes)+'</strong><span class="rp-clientes-pendientes">'+clientesPendientes+'</span></td>'
-        :celda(0,'Por entregar');
-      const entregadas=x.encargosEntregados
-        ?'<td class="num" data-label="Entregadas"><strong>'+n(x.encargosEntregados)+'</strong><span class="rp-entregas-datos">'+clientesEntregados+'</span></td>'
-        :celda(0,'Entregadas');
-      return '<tr'+resaltado+'><td class="l" data-label="Producto"><strong>'+esc(nom(x.ref))+'</strong></td>'
-        +celda(x.stock,'Stock')+celda(x.vendidas,'Vendidas')+porEntregar
-        +entregadas
-        +celda(x.falta,'Falta pedir',x.falta?'falta aviso-pendiente':'')+'</tr>';
+      const porEntregar=metrica('Por entregar','<strong>'+n(x.encargosPendientes)+'</strong>'+clientesPendientes,'rp-metrica-ancha rp-metrica-pendiente');
+      const entregadas=metrica('Entregadas','<strong>'+n(x.encargosEntregados)+'</strong>'+clientesEntregados,'rp-metrica-ancha');
+      const falta=metrica('Falta pedir',n(x.falta),x.falta?'rp-metrica-falta activa':'rp-metrica-falta');
+      return '<article class="resumen-producto'+(x.vendidas?' destacado':'')+'"'+(x.vendidas?' style="--ventas-intensidad:'+intensidad+'%"':'')+'>'
+        +'<h6 class="rp-producto-titulo"><span class="rp-producto-ref">'+esc(x.ref)+'</span><span>'+esc(x.producto?.nombre||'')+'</span></h6>'
+        +'<dl class="rp-metricas">'+metrica('Stock',x.stock)+metrica('Vendidas',x.vendidas)+falta+porEntregar+entregadas+'</dl></article>';
     }).join('')
-    +'</tbody></table>';
+    +'</div>';
   };
   const sinProductos='<p class="small" style="padding:6px 10px;margin:0">Sin productos con actividad.</p>';
   const tablaGrupo=(titulo,productos)=>'<section class="resumen-grupo"><h4>'+titulo+'</h4>'

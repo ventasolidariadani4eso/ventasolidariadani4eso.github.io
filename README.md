@@ -53,16 +53,15 @@ Es HTML estático, sin servidor ni IA: funciona en GitHub Pages y se mantiene so
   y beneficio previsto; tablas por categoría y por producto (avisa con ≠ si el stock no cuadra).
 - **Stock**: *Vender 1* (descuenta y apunta la venta), *Encargo* (abre el formulario de encargo con el producto),
   *Stock − / +* solo para corregir recuentos, *Muestra*.
-- **Encargos y pedidos**: una tabla de seguimiento agrupada por producto, en bloques de *Colonias* y *Micados*.
-  Dentro de *Colonias*, los productos se separan en *Masculinas*, *Femeninas* y *Nicho*. Cada fila resume ventas,
+- **Encargos y pedidos**: un seguimiento en fichas agrupadas por producto, en bloques de *Colonias* y *Micados*.
+  Dentro de *Colonias*, los productos se separan en *Masculinas*, *Femeninas* y *Nicho*. Cada ficha resume ventas,
   encargos por entregar/entregados, stock y unidades por pedir; el orden es numérico ascendente por referencia.
   *Por entregar* muestra cada cliente, la fecha del encargo y sus unidades; pulsa un nombre para marcar sus encargos
   de ese producto y fecha como entregados. *Entregadas* muestra la fecha de entrega por cliente. Los pedidos al
   proveedor se gestionan en el apartado de encargos y pedidos.
-  El verde gana intensidad según las ventas de cada categoría; el
-  naranja destaca encargos por entregar, pedidos por recibir y unidades que faltan. Allí se muestran fechas,
-  cobertura, estado y acciones (entregar, cambiar el pago, cancelar, reabrir, recibir o deshacer recepción).
-  Los pedidos anulados permanecen en una sección plegable inferior y se pueden reactivar. Las fechas incluyen el día
+  El verde gana intensidad según las ventas de cada categoría; el naranja destaca encargos por entregar y unidades
+  que faltan. La cobertura, los pedidos por recibir y sus acciones se consultan en las secciones de encargos y pedidos.
+  Los pedidos anulados permanecen en una sección plegable y se pueden reactivar. Las fechas incluyen el día
   de la semana; el buscador filtra productos y registros. Los formularios *Nuevo encargo* y *Nuevo pedido al proveedor*
   están en la misma vista; *Pedir lo que falta* prepara un pedido con unidades aún no cubiertas.
 - **Ventas**: lista con importe y beneficio; *Anular* devuelve las unidades al stock.

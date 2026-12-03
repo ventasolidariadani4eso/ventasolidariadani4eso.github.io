@@ -33,12 +33,11 @@ Venta solidaria de colonias (15 €; coste 8 €) y micados (12 €; coste 6,50 
 ## Comportamiento que hay que preservar
 
 - La gestión está en `admin.html`; vendedor no ve cifras económicas. Los detalles de configuración están en README.
-- `#resumenProductos` agrupa por producto en bloques Colonias/Micados; Colonias se subdivide en Masculinas, Femeninas
-  y Nicho. Los productos se ordenan numéricamente por referencia ascendente. «Por entregar» muestra cliente y fecha;
-  sus botones marcan el encargo de esa fecha como entregado, con validación de stock y confirmación. «Entregadas»
-  muestra la fecha por cliente. El gradiente verde indica ventas
-  relativas por categoría y el naranja señala pendientes. Los pedidos
-  anulados siguen en el archivo plegable `#seguimientoCancelados`.
+- `#resumenProductos` muestra fichas por producto en bloques Colonias/Micados; Colonias se subdivide en Masculinas,
+  Femeninas y Nicho. Orden numérico ascendente. «Por entregar» muestra cliente y fecha; sus botones marcan encargos
+  de esa fecha como entregados, con validación de stock y confirmación. «Entregadas» muestra la fecha por cliente.
+  El verde indica ventas relativas por categoría y el naranja señala pendientes. Los pedidos anulados siguen en
+  `#seguimientoCancelados`.
 - `guardar()` escribe en GitHub; una interacción de escritura puede cambiar los datos reales. Durante pruebas usa datos
   ficticios y simula GitHub API y ntfy. Nunca pruebes acciones de escritura con credenciales reales del navegador.
 
