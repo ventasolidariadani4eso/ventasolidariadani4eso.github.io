@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-02",
+  "actualizado": "2026-12-03",
   "telefono": "620 589 262",
   "titulo": "Venta solidaria · Excursión de 4.º ESO · IES Ribeira do Louro",
   "categorias": [
@@ -93,7 +93,7 @@
       "marca": "Armani",
       "cat": "masc",
       "orden": 7,
-      "stock": 1,
+      "stock": 0,
       "muestra": true
     },
     {
